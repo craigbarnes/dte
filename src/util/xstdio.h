@@ -16,12 +16,9 @@ static inline int xfopen_mode_to_flags(const char *mode)
     BUG_ON(mode[plus ? 2 : 1] != '\0');
 
     switch (mode[0]) {
-    case 'a':
-        return (plus ? O_RDWR : O_WRONLY) | O_CREAT | O_APPEND;
-    case 'r':
-        return (plus ? O_RDWR : O_RDONLY);
-    case 'w':
-        return (plus ? O_RDWR : O_WRONLY) | O_CREAT | O_TRUNC;
+        case 'r': return (plus ? O_RDWR : O_RDONLY);
+        case 'w': return (plus ? O_RDWR : O_WRONLY) | O_CREAT | O_TRUNC;
+        case 'a': return (plus ? O_RDWR : O_WRONLY) | O_CREAT | O_APPEND;
     }
 
     BUG("Unknown fopen() mode string: '%s'", mode);

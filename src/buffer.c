@@ -287,6 +287,7 @@ static int indent_len(StringView line, uint8_t indents_bitmask, bool *tab_indent
     }
 
     *tab_indent = false;
+
     if (pos == line.length) {
         return -1; // Whitespace only
     }
@@ -307,6 +308,7 @@ static int indent_len(StringView line, uint8_t indents_bitmask, bool *tab_indent
             return spaces - 1;
         }
     }
+
     return spaces;
 }
 

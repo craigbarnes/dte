@@ -182,21 +182,23 @@ bool str_to_size(const char *str, size_t *valp)
 // Parse line and column number from line[,col] or line[:col]
 bool str_to_xfilepos(StringView sv, size_t *linep, size_t *colp)
 {
-    size_t line, col;
+    size_t line;
     size_t i = buf_parse_size(sv, &line);
     if (i == 0 || line < 1) {
         return false;
     }
 
-    // If an explicit column wasn't specified in `str`, set *colp to 0
+    // If an explicit column wasn't specified in `sv`, set *colp to 0
     // (which is NOT a valid column number). Callers should be prepared
     // to check this and substitute it for something more appropriate,
     // or otherwise use str_to_filepos() instead.
     if (i == sv.length) {
-        col = 0;
-        goto out;
+        *linep = line;
+        *colp = 0;
+        return true;
     }
 
+    size_t col;
     strview_remove_prefix(&sv, i);
 
     if (
@@ -208,7 +210,6 @@ bool str_to_xfilepos(StringView sv, size_t *linep, size_t *colp)
         return false;
     }
 
-out:
     *linep = line;
     *colp = col;
     return true;
@@ -266,14 +267,14 @@ intmax_t parse_filesize(const char *str)
     const char *suffix = str + ndigits;
     unsigned int shift;
     switch (suffix[0]) {
-    case 'K': shift = 10; break;
-    case 'M': shift = 20; break;
-    case 'G': shift = 30; break;
-    case 'T': shift = 40; break;
-    case 'P': shift = 50; break;
-    case 'E': shift = 60; break;
-    case '\0': return x;
-    default: return -EINVAL;
+        case 'K': shift = 10; break;
+        case 'M': shift = 20; break;
+        case 'G': shift = 30; break;
+        case 'T': shift = 40; break;
+        case 'P': shift = 50; break;
+        case 'E': shift = 60; break;
+        case '\0': return x;
+        default: return -EINVAL;
     }
 
     if (unlikely(!streq(suffix + 1, "iB"))) {

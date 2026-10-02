@@ -58,27 +58,20 @@ static size_t parse_dq(StringView cmd, String *buf)
         if (ch == '\\' && pos < cmd.length) {
             ch = cmd.data[pos++];
             switch (ch) {
-            case 'a': ch = '\a'; break;
-            case 'b': ch = '\b'; break;
-            case 'e': ch = '\033'; break;
-            case 'f': ch = '\f'; break;
-            case 'n': ch = '\n'; break;
-            case 'r': ch = '\r'; break;
-            case 't': ch = '\t'; break;
-            case 'v': ch = '\v'; break;
-            case '\\':
-            case '"':
-                break;
-            case 'x':
-                pos += hex_escape(slice(cmd, pos, 2), buf);
-                continue;
-            case 'u':
-            case 'U':
-                pos += unicode_escape(slice(cmd, pos, ch == 'U' ? 8 : 4), buf);
-                continue;
-            default:
-                string_append_byte(buf, '\\');
-                break;
+                case 'a': ch = '\a'; break;
+                case 'b': ch = '\b'; break;
+                case 'e': ch = '\033'; break;
+                case 'f': ch = '\f'; break;
+                case 'n': ch = '\n'; break;
+                case 'r': ch = '\r'; break;
+                case 't': ch = '\t'; break;
+                case 'v': ch = '\v'; break;
+                case 'x': pos += hex_escape(slice(cmd, pos, 2), buf); continue;
+                case 'u': pos += unicode_escape(slice(cmd, pos, 4), buf); continue;
+                case 'U': pos += unicode_escape(slice(cmd, pos, 8), buf); continue;
+                case '\\':
+                case '"': break;
+                default: string_append_byte(buf, '\\'); break;
             }
         }
         string_append_byte(buf, ch);
