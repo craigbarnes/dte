@@ -163,8 +163,9 @@ out:
 bool reg_replace(EditorState *e, const char *pattern, const char *format, ReplaceFlags flags)
 {
     ErrorBuffer *ebuf = &e->err;
+    bool quiet = (flags & REPLACE_QUIET);
     if (unlikely(pattern[0] == '\0')) {
-        return error_msg(ebuf, "Search pattern must contain at least 1 character");
+        return quiet || error_msg(ebuf, "Search pattern must contain at least 1 character");
     }
 
     int re_flags = REG_NEWLINE;
@@ -174,7 +175,7 @@ bool reg_replace(EditorState *e, const char *pattern, const char *format, Replac
     regex_t re;
     int err = regcomp(&re, pattern, re_flags);
     if (unlikely(err)) {
-        return regexp_error_msg(ebuf, &re, pattern, err);
+        return quiet || regexp_error_msg(ebuf, &re, pattern, err);
     }
 
     View *view = e->view;
@@ -235,17 +236,19 @@ bool reg_replace(EditorState *e, const char *pattern, const char *format, Replac
 
     regfree(&re);
 
-    if (nr_substitutions) {
-        info_msg (
-            ebuf,
-            "%u substitution%s on %zu line%s",
-            nr_substitutions,
-            (nr_substitutions > 1) ? "s" : "",
-            nr_lines,
-            (nr_lines > 1) ? "s" : ""
-        );
-    } else if (!(flags & REPLACE_CANCEL)) {
-        error_msg(ebuf, "Pattern '%s' not found", pattern);
+    if (!quiet) {
+        if (nr_substitutions) {
+            info_msg (
+                ebuf,
+                "%u substitution%s on %zu line%s",
+                nr_substitutions,
+                (nr_substitutions > 1) ? "s" : "",
+                nr_lines,
+                (nr_lines > 1) ? "s" : ""
+            );
+        } else if (!(flags & REPLACE_CANCEL)) {
+            error_msg(ebuf, "Pattern '%s' not found", pattern);
+        }
     }
 
     if (view->selection) {
@@ -262,5 +265,5 @@ bool reg_replace(EditorState *e, const char *pattern, const char *format, Replac
         view->sel_eo = SEL_EO_RECALC;
     }
 
-    return (nr_substitutions > 0);
+    return quiet || (nr_substitutions > 0);
 }

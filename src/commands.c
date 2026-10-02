@@ -1720,13 +1720,15 @@ static bool cmd_replace(EditorState *e, const CommandArgs *a)
         {'c', REPLACE_CONFIRM},
         {'g', REPLACE_GLOBAL},
         {'i', REPLACE_IGNORE_CASE},
+        {'q', REPLACE_QUIET},
     };
 
     const char *pattern = a->args[0];
     ReplaceFlags flags = cmdargs_convert_flags(a, map, ARRAYLEN(map));
 
     if (unlikely((flags & REPLACE_CONFIRM) && (e->flags & EFLAG_HEADLESS))) {
-        return error_msg(&e->err, "-c flag unavailable in headless mode");
+        bool quiet = (flags & REPLACE_QUIET);
+        return quiet || error_msg(&e->err, "-c flag unavailable in headless mode");
     }
 
     String escaped = string_new(0);
@@ -2726,7 +2728,7 @@ static const Command cmds[] = {
     {"refresh", "", NA, 0, 0, cmd_refresh},
     {"reopen", "", NA, 0, 0, cmd_reopen},
     {"repeat", "", NFAA, 2, -1, cmd_repeat},
-    {"replace", "bcegi", NA, 1, 2, cmd_replace},
+    {"replace", "bcegiq", NA, 1, 2, cmd_replace},
     {"right", "cl", NA, 0, 0, cmd_right},
     {"save", "Bbde=fpu", NA, 0, 1, cmd_save},
     {"scroll-down", "M", NA, 0, 0, cmd_scroll_down},

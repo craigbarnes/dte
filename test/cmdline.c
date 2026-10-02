@@ -415,6 +415,8 @@ static void test_complete_command(TestContext *ctx)
     complete_command_next(e);
     EXPECT_STRING_EQ_CSTRING(&c->buf, "replace -i");
     complete_command_next(e);
+    EXPECT_STRING_EQ_CSTRING(&c->buf, "replace -q");
+    complete_command_next(e);
     EXPECT_STRING_EQ_CSTRING(&c->buf, "replace -b");
     reset_completion(c);
 
@@ -428,14 +430,14 @@ static void test_complete_command(TestContext *ctx)
     EXPECT_STRING_EQ_CSTRING(&c->buf, "left -c; replace -b -c");
     reset_completion(c);
 
-    cmdline_set_text(c, "replace -bcei -");
-    complete_command_next(e);
-    EXPECT_STRING_EQ_CSTRING(&c->buf, "replace -bcei -g ");
-    reset_completion(c);
-
     cmdline_set_text(c, "replace -bcegi -");
     complete_command_next(e);
-    EXPECT_STRING_EQ_CSTRING(&c->buf, "replace -bcegi -");
+    EXPECT_STRING_EQ_CSTRING(&c->buf, "replace -bcegi -q ");
+    reset_completion(c);
+
+    cmdline_set_text(c, "replace -bcegiq -");
+    complete_command_next(e);
+    EXPECT_STRING_EQ_CSTRING(&c->buf, "replace -bcegiq -");
     reset_completion(c);
 
     cmdline_set_text(c, "replace -i");

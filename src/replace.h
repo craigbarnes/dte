@@ -10,6 +10,7 @@ typedef enum {
     REPLACE_IGNORE_CASE = 1 << 2, // Enable case-insensitive matching
     REPLACE_BASIC = 1 << 3, // Use basic (POSIX BRE) regex syntax
     REPLACE_CANCEL = 1 << 4, // Used internally by reg_replace()
+    REPLACE_QUIET = 1 << 5, // Silence all error_msg() and info_msg() calls and always return true
 } ReplaceFlags;
 
 struct EditorState;
