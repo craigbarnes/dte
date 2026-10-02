@@ -657,6 +657,14 @@ static bool cmd_down(EditorState *e, const CommandArgs *a)
     return true;
 }
 
+static bool cmd_echo(EditorState *e, const CommandArgs *a)
+{
+    const char *msg = a->args[0] ? a->args[0] : "";
+    ErrorBuffer *ebuf = &e->err;
+    bool err = has_flag(a, 'e');
+    return err ? error_msg_for_cmd(ebuf, NULL, "%s", msg) : info_msg(ebuf, "%s", msg);
+}
+
 static bool cmd_eof(EditorState *e, const CommandArgs *a)
 {
     handle_selection_flags(e->view, a);
@@ -2692,6 +2700,7 @@ static const Command cmds[] = {
     {"delete-line", "S", NA, 0, 0, cmd_delete_line},
     {"delete-word", "s", NA, 0, 0, cmd_delete_word},
     {"down", "cl", NA, 0, 0, cmd_down},
+    {"echo", "e", NA, 0, 1, cmd_echo},
     {"eof", "cl", NA, 0, 0, cmd_eof},
     {"eol", "cl", NA, 0, 0, cmd_eol},
     {"eolsf", "cl", NA, 0, 0, cmd_eolsf},

@@ -43,6 +43,7 @@ static void test_command_errors(TestContext *ctx)
         {"def-mode xz qrst9", "unknown fallthrough mode 'qrst9'"},
         {"def-mode xz search", "unable to use 'search' as fall-through mode"},
         {"def-mode _m; def-mode _m", "mode '_m' already exists"},
+        {"echo -e 'custom err msg'", "custom err msg"},
         {"errorfmt x (re) zz", "unknown substring name"},
         {"errorfmt x (re) file line", "expected 2 subexpressions in regex, but found 1: '(re)'"},
         {"exec -s sh -c 'kill -s USR1 $$'", "child received signal"},
