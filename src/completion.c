@@ -884,21 +884,19 @@ static void init_completion(EditorState *e, const CommandLine *cmdline)
         pos = end;
 
         if (semicolon + 1 == array.count) {
-            // TODO: Make lookup_alias() (and hashmap_find(), etc.) take a
-            // name_len parameter, to do away with the need to allocate
-            // temporary cstring slices like this
-            char *name = strview_clone_cstring(arg);
-            const char *value = runner.lookup_alias(runner.e, name);
-            free(name);
-
-            if (value) {
-                size_t save = array.count;
-                if (parse_commands(&runner, &array, value) == CMDERR_NONE) {
-                    array.count--; // Remove NULL
-                    continue;
+            char name[2048]; // Null-terminated copy of `arg`, for alias lookup
+            if (arg.length < sizeof(name)) {
+                xmempcpy2(name, arg.data, arg.length, "", 1);
+                const char *value = runner.lookup_alias(runner.e, name);
+                if (value) {
+                    size_t save = array.count;
+                    if (parse_commands(&runner, &array, value) == CMDERR_NONE) {
+                        array.count--; // Remove NULL
+                        continue;
+                    }
+                    ptr_array_pop(&array, free, array.count - save);
+                    BUG_ON(array.count != save);
                 }
-                ptr_array_pop(&array, free, array.count - save);
-                BUG_ON(array.count != save);
             }
         }
 
