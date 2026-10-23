@@ -427,10 +427,8 @@ static bool cmd_copy(EditorState *e, const CommandArgs *a)
             char *copy = strview_clone_cstring(text);
             record_copy(&e->clipboard, copy, text.length, false);
         }
-        if (osc52) {
-            if (!term_osc52_copy(&term->obuf, text, flags)) {
-                error_msg_errno(&e->err, "OSC 52 copy failed");
-            }
+        if (osc52 && !term_osc52_copy(&term->obuf, text, flags)) {
+            error_msg_errno(&e->err, "OSC 52 copy failed");
         }
         return true;
     }
@@ -457,10 +455,8 @@ static bool cmd_copy(EditorState *e, const CommandArgs *a)
     }
 
     String text = block_iter_get_bytes(bi, size);
-    if (osc52) {
-        if (!term_osc52_copy(&term->obuf, strview_from_string(&text), flags)) {
-            error_msg_errno(&e->err, "OSC 52 copy failed");
-        }
+    if (osc52 && !term_osc52_copy(&term->obuf, strview_from_string(&text), flags)) {
+        error_msg_errno(&e->err, "OSC 52 copy failed");
     }
 
     if (internal) {

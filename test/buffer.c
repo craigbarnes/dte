@@ -110,7 +110,7 @@ static void test_get_indent_for_next_line(TestContext *ctx)
         .expand_tab = true,
         .indent_regex = ir,
         .indent_width = 4,
-        .tab_width = 8
+        .tab_width = 8,
     };
 
     String indent = get_indent_for_next_line(&options, strview("foo {"));

@@ -32,7 +32,7 @@ enum {
 
     // This bit flag is used to allow 24-bit RGB colors to be differentiated
     // from basic colors (e.g. #000004 vs. COLOR_BLUE)
-    COLOR_FLAG_RGB = INT32_C(1) << 24
+    COLOR_FLAG_RGB = INT32_C(1) << 24,
 };
 
 static inline bool color_is_rgb(int32_t color)

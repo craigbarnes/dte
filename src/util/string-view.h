@@ -35,7 +35,7 @@ static inline StringView string_view(const char *str, size_t length)
 {
     return (StringView) {
         .data = str,
-        .length = length
+        .length = length,
     };
 }
 

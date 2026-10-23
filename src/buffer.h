@@ -101,7 +101,7 @@ static inline BlockIter block_iter(Buffer *buffer)
     return (BlockIter) {
         .blk = buffer_get_first_block(buffer),
         .head = &buffer->blocks,
-        .offset = 0
+        .offset = 0,
     };
 }
 

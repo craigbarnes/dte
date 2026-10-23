@@ -7,7 +7,7 @@
 
 enum {
     // Buffer size for keycode_to_str()
-    KEYCODE_STR_BUFSIZE = 32 // next_pow2(sizeof("QUERY REPLY; 0x12345678"))
+    KEYCODE_STR_BUFSIZE = 32, // next_pow2(sizeof("QUERY REPLY; 0x12345678"))
 };
 
 // NOLINTNEXTLINE(readability-enum-initial-value,cert-int09-c)

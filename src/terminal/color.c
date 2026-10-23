@@ -111,7 +111,7 @@ static uint8_t color_256_to_16(uint8_t color)
         B = COLOR_LIGHTBLUE,
         M = COLOR_LIGHTMAGENTA,
         C = COLOR_LIGHTCYAN,
-        W = COLOR_WHITE
+        W = COLOR_WHITE,
     };
 
     static const uint8_t table[256] = {

@@ -120,7 +120,7 @@ void wrap_paragraph(View *view, size_t text_width)
         .indent = make_indent(options, indent_width),
         .indent_width = indent_width,
         .cur_width = 0,
-        .text_width = text_width
+        .text_width = text_width,
     };
 
     for (size_t i = 0; true; ) {

@@ -21,7 +21,7 @@ static String term_read_detected_paste(TermInputBuffer *input)
     while (1) {
         struct timeval tv = {
             .tv_sec = 0,
-            .tv_usec = 0
+            .tv_usec = 0,
         };
 
         fd_set set;

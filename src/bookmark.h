@@ -28,7 +28,7 @@ static inline FileLocation *new_file_location (
         .filename = filename,
         .buffer_id = buffer_id,
         .line = line,
-        .column = column
+        .column = column,
     };
     return loc;
 }

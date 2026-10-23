@@ -58,7 +58,7 @@ static State *handle_heredoc (
         .subsyn = state->heredoc.subsyntax,
         .return_state = state->default_action.destination,
         .delim = delim,
-        .delim_len = len
+        .delim_len = len,
     };
 
     HeredocState *s = xmalloc(sizeof(*s));

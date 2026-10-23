@@ -26,7 +26,7 @@ typedef enum {
     BSE_STATUSLINE,
     BSE_TABBAR,
     BSE_WSERROR,
-    NR_BSE
+    NR_BSE,
 } BuiltinStyleEnum;
 
 typedef struct {

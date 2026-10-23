@@ -265,11 +265,12 @@ static bool rightmost_frame(const Frame *frame)
     if (!parent) {
         return true;
     }
-    if (!parent->vertical) {
-        if (frame != parent->frames.ptrs[parent->frames.count - 1]) {
-            return false;
-        }
+
+    const PointerArray *pframes = &parent->frames;
+    if (!parent->vertical && frame != pframes->ptrs[pframes->count - 1]) {
+        return false;
     }
+
     return rightmost_frame(parent);
 }
 

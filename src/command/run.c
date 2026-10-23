@@ -103,12 +103,10 @@ static bool run_commands(CommandRunner *runner, const PointerArray *array)
 
         // If the value of `e` (end) changed, there's a run of at least
         // 1 string, which is a command followed by 0 or more arguments
-        if (e != s) {
-            if (!run_command(runner, (char**)ptrs + s)) {
-                nfailed++;
-                if (stop_at_first_err) {
-                    goto out;
-                }
+        if (e != s && !run_command(runner, (char**)ptrs + s)) {
+            nfailed++;
+            if (stop_at_first_err) {
+                goto out;
             }
         }
 

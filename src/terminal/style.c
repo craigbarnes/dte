@@ -144,7 +144,7 @@ ssize_t parse_term_style(TermStyle *style, char **strs, size_t nstrs)
     *style = (TermStyle) {
         .fg = colors[0],
         .bg = colors[1],
-        .attr = attrs
+        .attr = attrs,
     };
     return i;
 }

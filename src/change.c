@@ -399,19 +399,20 @@ void buffer_replace_bytes(View *view, size_t del_count, StringView ins)
         return;
     }
 
-    view_reset_preferred_x(view);
-
     // Check if all newlines from EOF would be deleted
-    if (would_delete_last_bytes(view->cursor, del_count)) {
-        if (!strview_has_suffix(ins, "\n")) {
-            // Don't replace last newline
-            if (--del_count == 0) {
-                buffer_insert_bytes(view, ins);
-                return;
-            }
+    if (
+        would_delete_last_bytes(view->cursor, del_count)
+        && !strview_has_suffix(ins, "\n")
+    ) {
+        // Don't replace the last newline
+        del_count -= 1;
+        if (del_count == 0) {
+            buffer_insert_bytes(view, ins);
+            return;
         }
     }
 
+    view_reset_preferred_x(view);
     char *deleted = do_replace(view, del_count, ins);
     record_replace(view, deleted, del_count, ins.length);
 

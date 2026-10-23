@@ -45,7 +45,7 @@ static inline String string_new(size_t min_size)
     return (String) {
         .buffer = size ? xmalloc(size) : NULL,
         .alloc = size,
-        .len = 0
+        .len = 0,
     };
 }
 

@@ -12,7 +12,7 @@ static const char capture_names[NR_ERRFMT_INDICES][8] = {
     [ERRFMT_FILE] = "file",
     [ERRFMT_LINE] = "line",
     [ERRFMT_COLUMN] = "column",
-    [ERRFMT_MESSAGE] = "message"
+    [ERRFMT_MESSAGE] = "message",
 };
 
 UNITTEST {

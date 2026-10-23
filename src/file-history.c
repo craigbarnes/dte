@@ -15,7 +15,7 @@
 #include "util/xstdio.h"
 
 enum {
-    FILEHIST_MAX_ENTRIES = 512
+    FILEHIST_MAX_ENTRIES = 512,
 };
 
 void file_history_append(FileHistory *history, unsigned long row, unsigned long col, const char *filename)

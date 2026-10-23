@@ -150,7 +150,7 @@ EditorState *init_editor_state(const char *home, const char *dte_home)
             .tab_bar = true,
             .utf8_bom = false,
             .window_separator = WINSEP_BAR,
-        }
+        },
     };
 
     sanity_check_global_options(&e->options);
@@ -342,7 +342,7 @@ static ScreenState get_screen_state(const EditorState *e)
         .id = view->buffer->id,
         .cy = view->cy,
         .vx = view->vx,
-        .vy = view->vy
+        .vy = view->vy,
     };
 }
 

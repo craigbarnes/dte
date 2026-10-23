@@ -135,7 +135,7 @@ typedef enum {
     YACC,
     YAML,
     ZIG,
-    NR_BUILTIN_FILETYPES
+    NR_BUILTIN_FILETYPES,
 } FileTypeEnum;
 
 extern const char builtin_filetype_names[NR_BUILTIN_FILETYPES][12];

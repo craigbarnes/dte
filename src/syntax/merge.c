@@ -10,7 +10,7 @@
 #include "util/xstring.h"
 
 enum {
-    FIXBUF_SIZE = 512
+    FIXBUF_SIZE = 512,
 };
 
 static const char *fix_name(char *buf, StringView prefix, const char *name)

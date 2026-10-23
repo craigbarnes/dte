@@ -12,7 +12,7 @@
 
 enum {
     // Minimum width of line numbers bar (including padding)
-    LINE_NUMBERS_MIN_WIDTH = 5
+    LINE_NUMBERS_MIN_WIDTH = 5,
 };
 
 // A sub-division of the screen, similar to a window in a tiling window

@@ -70,7 +70,7 @@ static bool fill_buffer_timeout(TermInputBuffer *input, unsigned int esc_timeout
 {
     struct timeval tv = {
         .tv_sec = esc_timeout_ms / MS_PER_SECOND,
-        .tv_usec = (esc_timeout_ms % MS_PER_SECOND) * US_PER_MS
+        .tv_usec = (esc_timeout_ms % MS_PER_SECOND) * US_PER_MS,
     };
 
     fd_set set;

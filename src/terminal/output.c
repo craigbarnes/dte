@@ -653,7 +653,7 @@ void term_set_style(Terminal *term, TermStyle style)
         {'5', ATTR_BLINK},
         {'7', ATTR_REVERSE},
         {'8', ATTR_INVIS},
-        {'9', ATTR_STRIKETHROUGH}
+        {'9', ATTR_STRIKETHROUGH},
     };
 
     // TODO: take `TermOutputBuffer::style` into account and only emit

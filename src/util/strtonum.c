@@ -10,7 +10,7 @@
 enum {
     A = 0xA, B = 0xB, C = 0xC,
     D = 0xD, E = 0xE, F = 0xF,
-    I = HEX_INVALID
+    I = HEX_INVALID,
 };
 
 // Indices are offset by 48 ('0'; 0x30)

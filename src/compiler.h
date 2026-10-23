@@ -11,7 +11,7 @@
 #include "util/string.h"
 
 enum {
-    ERRORFMT_CAPTURE_MAX = 16
+    ERRORFMT_CAPTURE_MAX = 16,
 };
 
 enum {
@@ -19,7 +19,7 @@ enum {
     ERRFMT_LINE,
     ERRFMT_COLUMN,
     ERRFMT_MESSAGE,
-    NR_ERRFMT_INDICES
+    NR_ERRFMT_INDICES,
 };
 
 typedef struct {
