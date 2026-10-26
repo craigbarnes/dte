@@ -72,21 +72,6 @@ const char *umax_to_str(uintmax_t x)
     return &buf[i + 1];
 }
 
-const char *uint_to_str(unsigned int x)
-{
-    return umax_to_str(x);
-}
-
-const char *ulong_to_str(unsigned long x)
-{
-    return umax_to_str(x);
-}
-
-size_t buf_uint_to_str(unsigned int x, char *buf)
-{
-    return buf_umax_to_str(x, buf);
-}
-
 #ifdef S_ISVTX
 # define VTXBIT (S_ISVTX)
 #else

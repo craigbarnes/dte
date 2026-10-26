@@ -39,13 +39,25 @@ static inline size_t buf_u8_to_str(uint8_t x, char *buf)
 
 size_t buf_umax_to_str(uintmax_t x, char *buf) NONNULL_ARGS;
 size_t buf_umax_to_hex_str(uintmax_t x, char *buf, size_t min_digits) NONNULL_ARGS;
-size_t buf_uint_to_str(unsigned int x, char *buf) NONNULL_ARGS;
 const char *umax_to_str(uintmax_t x) RETURNS_NONNULL;
-const char *uint_to_str(unsigned int x) RETURNS_NONNULL;
-const char *ulong_to_str(unsigned long x) RETURNS_NONNULL;
 char *file_permissions_to_str(mode_t mode, char buf[static FILE_PERMISSIONS_BUFSIZE]) NONNULL_ARGS_AND_RETURN;
 char *human_readable_size(uintmax_t bytes, char buf[static HRSIZE_MAX]) NONNULL_ARGS_AND_RETURN;
 char *filesize_to_str(uintmax_t bytes, char buf[static FILESIZE_STR_MAX]) NONNULL_ARGS_AND_RETURN;
 char *filesize_to_str_precise(uintmax_t bytes, char buf[static PRECISE_FILESIZE_STR_MAX]) NONNULL_ARGS_AND_RETURN;
+
+static inline const char *uint_to_str(unsigned int x)
+{
+    return umax_to_str(x);
+}
+
+static inline const char *ulong_to_str(unsigned long x)
+{
+    return umax_to_str(x);
+}
+
+static inline size_t buf_uint_to_str(unsigned int x, char *buf)
+{
+    return buf_umax_to_str(x, buf);
+}
 
 #endif
