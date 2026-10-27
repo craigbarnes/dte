@@ -2282,7 +2282,7 @@ static void test_u_get_char(TestContext *ctx)
     // represented as <4D D0 B0 E4 BA 8C F0 90 8C 82>, where <4D>
     // corresponds to U+004D, <D0 B0> corresponds to U+0430, <E4 BA 8C>
     // corresponds to U+4E8C, and <F0 90 8C 82> corresponds to U+10302."
-    // - https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G31703
+    // - https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G31703
     static const char b[] = "\x4D\xD0\xB0\xE4\xBA\x8C\xF0\x90\x8C\x82";
     idx = 0;
     EXPECT_UINT_EQ(u_get_char(b, sizeof b, &idx), 0x004D);
@@ -2297,7 +2297,7 @@ static void test_u_get_char(TestContext *ctx)
     // "The byte sequence <F4 80 83 92> is well-formed, because every
     // byte in that sequence matches a byte range in a row of the table
     // (the last row)."
-    // - https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G27288
+    // - https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G27288
     idx = 0;
     EXPECT_UINT_EQ(u_get_char(STRN("\xF4\x80\x83\x92"), &idx), 0x1000D2);
     EXPECT_EQ(idx, 4);
@@ -2354,7 +2354,7 @@ static void test_u_get_char(TestContext *ctx)
     // <U+FFFD, U+FFFD, U+FFFD, U+0041>, handling each byte of
     // <F0 80 80> as a separate error, or could take other approaches
     // to signalling <F0 80 80> as an ill-formed code unit subsequence."
-    // - https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G48534
+    // - https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G48534
     static const char e1[] = "\xF0\x80\x80\x41";
     idx = 0;
     EXPECT_UINT_EQ(u_get_char(e1, sizeof e1, &idx), -0xF0u);
@@ -2376,10 +2376,10 @@ static void test_u_get_char(TestContext *ctx)
     // conformance, the following text describes this practice and gives
     // detailed examples."
     //
-    // - https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G66453
+    // - https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G66453
 
     // Table 3-8. … Non-Shortest Form Sequences
-    // https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G67519
+    // https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G67519
     static const char s8[] = "\xC0\xAF\xE0\x80\xBF\xF0\x81\x82\x41";
     idx = 0;
     EXPECT_UINT_EQ(u_get_char(s8, sizeof s8, &idx), -0xC0u);
@@ -2402,7 +2402,7 @@ static void test_u_get_char(TestContext *ctx)
     ASSERT_EQ(idx, 9);
 
     // Table 3-9. … Ill-Formed Sequences for Surrogates
-    // https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G67520
+    // https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G67520
     static const char s9[] = "\xED\xA0\x80\xED\xBF\xBF\xED\xAF\x41";
     EXPECT_TRUE(u_is_surrogate(0xD800)); // "\xED\xA0\x80"
     EXPECT_TRUE(u_is_unprintable(0xD800));
@@ -2427,7 +2427,7 @@ static void test_u_get_char(TestContext *ctx)
     ASSERT_EQ(idx, 9);
 
     // Table 3-10. … Other Ill-Formed Sequences
-    // https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G68064
+    // https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G68064
     static const char s10[] = "\xF4\x91\x92\x93\xFF\x41\x80\xBF\x42";
     idx = 0;
     EXPECT_UINT_EQ(u_get_char(s10, sizeof s10, &idx), -0xF4u);
@@ -2450,7 +2450,7 @@ static void test_u_get_char(TestContext *ctx)
     ASSERT_EQ(idx, 9);
 
     // Table 3-11. … Truncated Sequences
-    // https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G68202
+    // https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G68202
     static const char s11[] = "\xE1\x80\xE2\xF0\x91\x92\xF1\xBF\x41";
     idx = 0;
     EXPECT_UINT_EQ(u_get_char(s11, sizeof s11, &idx), -0xE1u);
@@ -2473,7 +2473,7 @@ static void test_u_get_char(TestContext *ctx)
     ASSERT_EQ(idx, 9);
 
     // TODO: Provide explicit coverage for each row of Table 3-7:
-    // https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G27506
+    // https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G27506
 }
 
 static void test_u_prev_char(TestContext *ctx)

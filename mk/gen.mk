@@ -13,7 +13,8 @@ gen-unidata: $(UCD_FILES)
 
 $(UCD_FILES): $(GEN_MK) | .cache/
 	$(E) FETCH $@
-	$(Q) $(FETCH) https://unicode.org/Public/17.0.0/ucd/$(@F)
+	@# TODO: See `git grep -Ei 'unicode.*18'` when bumping the Unicode version
+	$(Q) $(FETCH) https://unicode.org/Public/18.0.0/ucd/$(@F)
 
 .cache/:
 	@mkdir -p $@

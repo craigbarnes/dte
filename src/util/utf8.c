@@ -11,7 +11,7 @@ enum {
 };
 
 // https://en.wikipedia.org/wiki/UTF-8#Byte_map
-// https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G27506
+// https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G27506
 static const int8_t seq_len_table[256] = {
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // 00..0F
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // 10..1F
@@ -38,15 +38,15 @@ static int u_seq_len(unsigned char first_byte)
     return len;
 }
 
-// https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G27288
+// https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G27288
 static bool u_is_continuation_byte(unsigned char u)
 {
     // (u & 0b11000000) == 0b10000000
     return (u & 0xC0) == 0x80;
 }
 
-// https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G27506
-// https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G31703:~:text=%E2%80%9Cnon%2Dshortest%20form%E2%80%9D
+// https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G27506
+// https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G31703:~:text=%E2%80%9Cnon%2Dshortest%20form%E2%80%9D
 // https://en.wikipedia.org/wiki/UTF-8#Overlong_encodings
 // https://en.wikipedia.org/wiki/UTF-8#Error_handling
 static bool u_is_overlong_sequence(CodePoint u, size_t seq_len)
@@ -77,10 +77,10 @@ static bool u_is_overlong_sequence(CodePoint u, size_t seq_len)
  *
  * See also:
  *
- * • https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G31737
- * • https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G23402
- * • https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G27506
- * • https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G31703
+ * • https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G31737
+ * • https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G23402
+ * • https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G27506
+ * • https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G31703
  */
 static bool u_is_illformed(CodePoint u, size_t seq_len)
 {

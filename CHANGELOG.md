@@ -97,7 +97,7 @@ Unreleased
 
 **Improvements:**
 
-* Updated Unicode support to version 17
+* Updated Unicode support to version 18
 * [Changed][commit ab4961e24194b20] the default Alt+F key binding from
   `search -w` to `search -sw`, so as to always perform a case-insensitive
   search, regardless of the value of the [`case-sensitive-search`] option

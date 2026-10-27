@@ -16,7 +16,7 @@ Features
 * Customizable [key bindings]
 * [Command language] with [command-line] auto-completion
 * [Macro] recording
-* Unicode 17 compatible text rendering
+* Unicode 18 compatible text rendering
 * Support for multiple encodings (using [iconv])
 * Jump to definition (using [ctags])
 * Jump to [compiler error]
