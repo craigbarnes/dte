@@ -1901,27 +1901,16 @@ static bool cmd_save(EditorState *e, const CommandArgs *a)
         hardlinks = (st.st_nlink >= 2);
     }
 
-    if (e->options.lock_files) {
-        if (saving_to_same_file) {
-            if (!buffer->locked) {
-                if (!lock_file(&e->locks_ctx, ebuf, absolute)) {
-                    if (!force) {
-                        error_msg(ebuf, "Can't lock file %s", absolute);
-                        goto error;
-                    }
-                } else {
-                    buffer->locked = true;
-                }
-            }
-        } else {
-            if (!lock_file(&e->locks_ctx, ebuf, absolute)) {
-                if (!force) {
-                    error_msg(ebuf, "Can't lock file %s", absolute);
-                    goto error;
-                }
+    if (e->options.lock_files && !(saving_to_same_file && buffer->locked)) {
+        if (lock_file(&e->locks_ctx, ebuf, absolute)) {
+            if (saving_to_same_file) {
+                buffer->locked = true;
             } else {
                 new_locked = true;
             }
+        } else if (!force) {
+            error_msg(ebuf, "Can't lock file %s", absolute);
+            goto error;
         }
     }
 
