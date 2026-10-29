@@ -1795,6 +1795,7 @@ static bool cmd_save(EditorState *e, const CommandArgs *a)
 {
     Buffer *buffer = e->buffer;
     ErrorBuffer *ebuf = &e->err;
+
     if (unlikely(buffer->stdout_buffer)) {
         const char *f = buffer_filename(buffer);
         return info_msg(ebuf, "%s can't be saved; it will be piped to stdout on exit", f);
@@ -1802,17 +1803,17 @@ static bool cmd_save(EditorState *e, const CommandArgs *a)
 
     char du_flag = cmdargs_pick_winning_flag(a, "du");
     bool crlf = du_flag ? (du_flag == 'd') : buffer->crlf_newlines;
-
     const char *requested_encoding = NULL;
+    const char *encoding = buffer->encoding;
+    bool bom = buffer->bom;
     char **args = a->args;
+
     if (unlikely(a->nr_flag_args > 0)) {
         BUG_ON(!has_flag(a, 'e'));
         requested_encoding = args[a->nr_flag_args - 1];
         args += a->nr_flag_args;
     }
 
-    const char *encoding = buffer->encoding;
-    bool bom = buffer->bom;
     if (requested_encoding) {
         EncodingType et = lookup_encoding(requested_encoding);
         if (et == UTF8) {
@@ -1842,10 +1843,10 @@ static bool cmd_save(EditorState *e, const CommandArgs *a)
 
     char b_flag = cmdargs_pick_winning_flag(a, "bB");
     bom = b_flag ? (b_flag == 'b') : bom;
-
     char *absolute = buffer->abs_filename;
     bool force = has_flag(a, 'f');
     bool new_locked = false;
+
     if (a->nr_args > 0) {
         if (args[0][0] == '\0') {
             return error_msg(ebuf, "Empty filename not allowed");
@@ -1873,21 +1874,19 @@ static bool cmd_save(EditorState *e, const CommandArgs *a)
         }
     }
 
+    bool saving_to_same_file = (absolute == buffer->abs_filename);
     mode_t old_mode = buffer->file.mode;
     bool hardlinks = false;
     struct stat st;
     bool stat_ok = !stat(absolute, &st);
+
     if (!stat_ok) {
         if (errno != ENOENT) {
             error_msg(ebuf, "stat failed for %s: %s", absolute, strerror(errno));
             goto error;
         }
     } else {
-        if (
-            absolute == buffer->abs_filename
-            && !force
-            && stat_changed(&buffer->file, &st)
-        ) {
+        if (saving_to_same_file && !force && stat_changed(&buffer->file, &st)) {
             error_msg (
                 ebuf,
                 "File has been modified by another process; "
@@ -1903,7 +1902,7 @@ static bool cmd_save(EditorState *e, const CommandArgs *a)
     }
 
     if (e->options.lock_files) {
-        if (absolute == buffer->abs_filename) {
+        if (saving_to_same_file) {
             if (!buffer->locked) {
                 if (!lock_file(&e->locks_ctx, ebuf, absolute)) {
                     if (!force) {
@@ -1927,7 +1926,7 @@ static bool cmd_save(EditorState *e, const CommandArgs *a)
     }
 
     if (stat_ok) {
-        if (absolute != buffer->abs_filename && !force) {
+        if (!saving_to_same_file && !force) {
             error_msg(ebuf, "Use -f to overwrite %s", absolute);
             goto error;
         }
@@ -1942,7 +1941,7 @@ static bool cmd_save(EditorState *e, const CommandArgs *a)
         && st.st_uid == buffer->file.uid
         && st.st_gid == buffer->file.gid
         && !buffer_modified(buffer)
-        && absolute == buffer->abs_filename
+        && saving_to_same_file
         && encoding == buffer->encoding
         && crlf == buffer->crlf_newlines
         && bom == buffer->bom
@@ -1974,7 +1973,7 @@ static bool cmd_save(EditorState *e, const CommandArgs *a)
         buffer->encoding = encoding;
     }
 
-    if (absolute != buffer->abs_filename) {
+    if (!saving_to_same_file) {
         if (buffer->locked) {
             // Filename changes, release old file lock
             unlock_file(&e->locks_ctx, ebuf, buffer->abs_filename);
@@ -2005,7 +2004,7 @@ error:
     if (new_locked) {
         unlock_file(&e->locks_ctx, ebuf, absolute);
     }
-    if (absolute != buffer->abs_filename) {
+    if (!saving_to_same_file) {
         free(absolute);
     }
     return false;
