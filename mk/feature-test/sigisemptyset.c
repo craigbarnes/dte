@@ -12,8 +12,6 @@
 
 int main(void)
 {
-    sigset_t set, old;
-    sigemptyset(&set);
-    sigprocmask(SIG_SETMASK, &set, &old);
-    return (sigisemptyset)(&old);
+    sigset_t set;
+    return sigemptyset(&set) || !(sigisemptyset)(&set);
 }
