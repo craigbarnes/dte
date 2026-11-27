@@ -152,38 +152,21 @@ void file_history_free(FileHistory *history)
     history->last = NULL;
 }
 
-String file_history_dump(const FileHistory *history)
+String file_history_dump(const FileHistory *history, bool relative)
 {
     size_t nr_entries = history->entries.count;
-    size_t size = next_multiple(64 * nr_entries, 4096);
+    size_t size = next_multiple((relative ? 16 : 64) * nr_entries, 4096);
     String buf = string_new(size);
     size_t n = 0;
+    char cwd[8192];
+    relative = relative && !!getcwd(cwd, sizeof(cwd));
 
     for (const FileHistoryEntry *e = history->first; e; e = e->next, n++) {
-        string_append_cstring(&buf, e->filename);
-        string_append_byte(&buf, '\n');
-    }
-
-    BUG_ON(n != nr_entries);
-    return buf;
-}
-
-String file_history_dump_relative(const FileHistory *history)
-{
-    char cwdbuf[8192];
-    const char *cwd = getcwd(cwdbuf, sizeof(cwdbuf));
-    if (unlikely(!cwd)) {
-        return file_history_dump(history);
-    }
-
-    size_t nr_entries = history->entries.count;
-    size_t size = next_multiple(16 * nr_entries, 4096);
-    String buf = string_new(size);
-    size_t n = 0;
-
-    for (const FileHistoryEntry *e = history->first; e; e = e->next, n++) {
-        const char *relative = path_slice_relative(e->filename, cwd);
-        string_append_cstring(&buf, relative);
+        const char *path = e->filename;
+        if (relative) {
+            path = path_slice_relative(path, cwd);
+        }
+        string_append_cstring(&buf, path);
         string_append_byte(&buf, '\n');
     }
 

@@ -335,10 +335,8 @@ ssize_t handle_exec (
         input = history_dump(&e->search_history);
         break;
     case EXEC_OPEN:
-        input = file_history_dump(&e->file_history);
-        break;
     case EXEC_OPEN_REL:
-        input = file_history_dump_relative(&e->file_history);
+        input = file_history_dump(&e->file_history, in_action == EXEC_OPEN_REL);
         break;
     case EXEC_NULL:
     case EXEC_TTY:

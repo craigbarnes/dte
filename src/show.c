@@ -627,7 +627,7 @@ static String do_dump_buffer(EditorState *e) {return dump_buffer(e->view);}
 static String do_dump_tags(EditorState *e) {return dump_tags(&e->tagfile, &e->err);}
 static String dump_command_history(EditorState *e) {return history_dump(&e->command_history);}
 static String dump_search_history(EditorState *e) {return history_dump(&e->search_history);}
-static String dump_file_history(EditorState *e) {return file_history_dump(&e->file_history);}
+static String dump_file_history(EditorState *e) {return file_history_dump(&e->file_history, true);}
 static String dump_show_subcmds(EditorState *e); // Forward declaration
 
 static const ShowHandler show_handlers[] = {
