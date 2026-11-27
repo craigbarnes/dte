@@ -132,27 +132,39 @@ static bool cmd_delete_eol(EditorState *e, const CommandArgs *a)
     return cmdline_soft_reset(c);
 }
 
+static size_t next_word_end(const char *buf, size_t len, size_t pos)
+{
+    while (pos < len && is_word_byte(buf[pos])) {
+        pos++;
+    }
+    while (pos < len && !is_word_byte(buf[pos])) {
+        pos++;
+    }
+    return pos;
+}
+
+static size_t prev_word_start(const char *buf, size_t pos)
+{
+    while (pos && !is_word_byte(buf[pos - 1])) {
+        pos--;
+    }
+    while (pos && is_word_byte(buf[pos - 1])) {
+        pos--;
+    }
+    return pos;
+}
+
 static bool cmd_delete_word(EditorState *e, const CommandArgs *a)
 {
     BUG_ON(a->nr_args);
     CommandLine *c = &e->cmdline;
-    const char *buf = c->buf.buffer;
-    const size_t len = c->buf.len;
-    size_t i = c->pos;
-
-    if (i == len) {
+    String *buf = &c->buf;
+    if (c->pos == buf->len) {
         return true;
     }
 
-    while (i < len && is_word_byte(buf[i])) {
-        i++;
-    }
-
-    while (i < len && !is_word_byte(buf[i])) {
-        i++;
-    }
-
-    string_remove(&c->buf, c->pos, i - c->pos);
+    size_t end = next_word_end(buf->buffer, buf->len, c->pos);
+    string_remove(buf, c->pos, end - c->pos);
     return cmdline_soft_reset(c);
 }
 
@@ -188,6 +200,7 @@ static bool cmd_erase_word(EditorState *e, const CommandArgs *a)
 {
     BUG_ON(a->nr_args);
     CommandLine *c = &e->cmdline;
+    String *buf = &c->buf;
     size_t i = c->pos;
     if (i == 0) {
         return true;
@@ -195,22 +208,8 @@ static bool cmd_erase_word(EditorState *e, const CommandArgs *a)
 
     // open /path/to/file^W => open /path/to/
 
-    // erase whitespace
-    while (i && ascii_isspace(c->buf.buffer[i - 1])) {
-        i--;
-    }
-
-    // erase non-word bytes
-    while (i && !is_word_byte(c->buf.buffer[i - 1])) {
-        i--;
-    }
-
-    // erase word bytes
-    while (i && is_word_byte(c->buf.buffer[i - 1])) {
-        i--;
-    }
-
-    string_remove(&c->buf, i, c->pos - i);
+    i = prev_word_start(buf->buffer, i);
+    string_remove(buf, i, c->pos - i);
     c->pos = i;
     return cmdline_soft_reset(c);
 }
@@ -344,27 +343,7 @@ static bool cmd_word_bwd(EditorState *e, const CommandArgs *a)
 {
     BUG_ON(a->nr_args);
     CommandLine *c = &e->cmdline;
-    if (c->pos <= 1) {
-        c->pos = 0;
-        return cmdline_soft_reset(c);
-    }
-
-    const char *const buf = c->buf.buffer;
-    size_t i = c->pos - 1;
-
-    while (i > 0 && !is_word_byte(buf[i])) {
-        i--;
-    }
-
-    while (i > 0 && is_word_byte(buf[i])) {
-        i--;
-    }
-
-    if (i > 0) {
-        i++;
-    }
-
-    c->pos = i;
+    c->pos = prev_word_start(c->buf.buffer, c->pos);
     return cmdline_soft_reset(c);
 }
 
@@ -372,19 +351,7 @@ static bool cmd_word_fwd(EditorState *e, const CommandArgs *a)
 {
     BUG_ON(a->nr_args);
     CommandLine *c = &e->cmdline;
-    const char *buf = c->buf.buffer;
-    const size_t len = c->buf.len;
-    size_t i = c->pos;
-
-    while (i < len && is_word_byte(buf[i])) {
-        i++;
-    }
-
-    while (i < len && !is_word_byte(buf[i])) {
-        i++;
-    }
-
-    c->pos = i;
+    c->pos = next_word_end(c->buf.buffer, c->buf.len, c->pos);
     return cmdline_soft_reset(c);
 }
 
