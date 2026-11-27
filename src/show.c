@@ -102,6 +102,7 @@ static void open_temporary_buffer (
     }
 }
 
+// NOLINTNEXTLINE(readability-function-size)
 static bool show_string (
     EditorState *e,
     String str,

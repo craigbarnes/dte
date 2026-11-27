@@ -49,11 +49,13 @@ CheckOptions:
     readability-simplify-boolean-expr.ChainedConditionalAssignment: true
     readability-simplify-boolean-expr.ChainedConditionalReturn: true
     readability-uppercase-literal-suffix.NewSuffixes: "L;LL;LU;LLU"
+    readability-function-size.BranchThreshold: '25'
     readability-function-size.LineThreshold: '300'
     readability-function-size.StatementThreshold: '200'
     readability-function-size.NestingThreshold: '6'
     readability-function-size.ParameterThreshold: '6'
     readability-function-size.VariableThreshold: '32'
+    readability-function-size.IgnoreMacros: false
     readability-function-cognitive-complexity.Threshold: 100
     readability-function-cognitive-complexity.IgnoreMacros: true
     readability-function-cognitive-complexity.DescribeBasicIncrements: false

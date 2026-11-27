@@ -1791,6 +1791,7 @@ static SystemErrno save_unmodified_buffer(Buffer *buffer, const char *filename)
     return 0;
 }
 
+// NOLINTNEXTLINE(readability-function-size)
 static bool cmd_save(EditorState *e, const CommandArgs *a)
 {
     Buffer *buffer = e->buffer;
