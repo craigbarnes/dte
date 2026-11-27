@@ -954,38 +954,35 @@ static void do_complete_command(CommandLine *cmdline)
     }
 }
 
-void complete_command_next(EditorState *e)
+static void complete_command_step(EditorState *e, bool prev)
 {
     CompletionState *cs = &e->cmdline.completion;
     const bool init = !cs->orig;
     if (init) {
         init_completion(e, &e->cmdline);
     }
-    size_t count = cs->completions.count;
-    if (!count) {
+
+    size_t n = cs->completions.count;
+    if (!n) {
         return;
     }
+
     if (!init) {
-        cs->idx = wrapping_increment(cs->idx, count);
+        size_t i = cs->idx;
+        cs->idx = prev ? wrapping_decrement(i, n) : wrapping_increment(i, n);
     }
+
     do_complete_command(&e->cmdline);
+}
+
+void complete_command_next(EditorState *e)
+{
+    complete_command_step(e, false);
 }
 
 void complete_command_prev(EditorState *e)
 {
-    CompletionState *cs = &e->cmdline.completion;
-    const bool init = !cs->orig;
-    if (init) {
-        init_completion(e, &e->cmdline);
-    }
-    size_t count = cs->completions.count;
-    if (!count) {
-        return;
-    }
-    if (!init) {
-        cs->idx = wrapping_decrement(cs->idx, count);
-    }
-    do_complete_command(&e->cmdline);
+    complete_command_step(e, true);
 }
 
 void reset_completion(CommandLine *cmdline)
