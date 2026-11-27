@@ -102,6 +102,26 @@ static void open_temporary_buffer (
     }
 }
 
+static bool show_string (
+    EditorState *e,
+    String str,
+    bool cflag,
+    const char *cmd,
+    const char *name,
+    const char *filetype,
+    ShowHandlerFlags flags
+) {
+    StringView text = strview_from_string(&str);
+    if (cflag) {
+        buffer_insert_bytes(e->view, text);
+    } else {
+        open_temporary_buffer(e, text, cmd, name, filetype, flags);
+    }
+
+    string_free(&str);
+    return true;
+}
+
 static bool show_normal_alias(EditorState *e, const char *alias_name, bool cflag)
 {
     const char *cmd_str = find_alias(&e->aliases, alias_name);
@@ -271,16 +291,7 @@ static bool show_mode(EditorState *e, const char *name, bool cflag)
     }
 
     dump_bindings(&mode->key_bindings, flag ? flag : name, &str);
-    StringView text = strview_from_string(&str);
-
-    if (cflag) {
-        buffer_insert_bytes(e->view, text);
-    } else {
-        open_temporary_buffer(e, text, "def-mode", name, NULL, DTERC);
-    }
-
-    string_free(&str);
-    return true;
+    return show_string(e, str, cflag, "def-mode", name, NULL, DTERC);
 }
 
 static bool show_builtin(EditorState *e, const char *name, bool cflag)
@@ -310,16 +321,7 @@ static bool show_compiler(EditorState *e, const char *name, bool cflag)
 
     String str = string_new(512);
     dump_compiler(compiler, name, &str);
-    StringView text = strview_from_string(&str);
-
-    if (cflag) {
-        buffer_insert_bytes(e->view, text);
-    } else {
-        open_temporary_buffer(e, text, "errorfmt", name, NULL, DTERC);
-    }
-
-    string_free(&str);
-    return true;
+    return show_string(e, str, cflag, "errorfmt", name, NULL, DTERC);
 }
 
 static bool show_msg(EditorState *e, const char *name, bool cflag)
@@ -330,19 +332,12 @@ static bool show_msg(EditorState *e, const char *name, bool cflag)
     }
 
     const MessageList *msgs = &e->messages[idx];
-    String str = dump_messages(msgs);
-    StringView text = strview_from_string(&str);
+    show_string(e, dump_messages(msgs), cflag, "msg", name, NULL, 0);
 
-    if (cflag) {
-        buffer_insert_bytes(e->view, text);
-    } else {
-        open_temporary_buffer(e, text, "msg", name, NULL, 0);
-        if (msgs->array.count > 0) {
-            block_iter_goto_line(&e->view->cursor, msgs->pos);
-        }
+    if (!cflag && msgs->array.count > 0) {
+        block_iter_goto_line(&e->view->cursor, msgs->pos);
     }
 
-    string_free(&str);
     return true;
 }
 
