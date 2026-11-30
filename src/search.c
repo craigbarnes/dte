@@ -127,7 +127,7 @@ bool search_tag(View *view, ErrorBuffer *ebuf, const char *pattern)
     regex_t regex;
     int err = regcomp(&regex, pattern, REG_NEWLINE);
     if (unlikely(err)) {
-        regexp_error_msg(ebuf, &regex, pattern, err);
+        return regexp_error_msg(ebuf, &regex, pattern, err);
     }
 
     BlockIter bi = block_iter(view->buffer);
