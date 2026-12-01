@@ -526,17 +526,24 @@ static void complete_set(EditorState *e, const CommandArgs *a)
     StringView prefix = strview_from_string(&cs->parsed);
 
     if ((a->nr_args + 1) & 1) {
+        // Odd numbered argument; complete option names
         bool local = cmdargs_has_flag(a, 'l');
         bool global = cmdargs_has_flag(a, 'g');
         collect_options(&cs->completions, prefix, local, global);
-    } else {
-        const char *option = a->args[a->nr_args - 1];
-        if (prefix.length) {
-            collect_option_values(e, &cs->completions, option, prefix);
-        } else {
-            char *current_val = xstrdup(get_option_value_string(e, option));
-            ptr_array_append(&cs->completions, current_val);
-        }
+        return;
+    }
+
+    const char *option = a->args[a->nr_args - 1];
+    if (prefix.length) {
+        // Even numbered argument with typed prefix; complete matching values
+        collect_option_values(e, &cs->completions, option, prefix);
+        return;
+    }
+
+    // Even numbered argument with no prefix; complete current value
+    const char *value = get_option_value_string(e, option);
+    if (value) {
+        ptr_array_append(&cs->completions, xstrdup(value));
     }
 }
 
