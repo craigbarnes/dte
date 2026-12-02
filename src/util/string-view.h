@@ -139,6 +139,11 @@ static inline bool strview_has_prefix_and_suffix (
     return strview_has_sv_prefix_and_suffix(sv, strview(prefix), strview(suffix));
 }
 
+static inline bool strview_has_char_at(StringView sv, size_t idx, char ch)
+{
+    return idx < sv.length && sv.data[idx] == ch;
+}
+
 static inline size_t strview_blank_prefix_length(StringView sv)
 {
     size_t i = 0;

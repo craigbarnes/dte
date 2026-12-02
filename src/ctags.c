@@ -133,7 +133,10 @@ bool next_tag (
             line.length > 0 // Line is non-empty
             && line.data[0] != '!' // and not a comment
             && strview_has_sv_prefix(line, prefix) // and starts with `prefix`
-            && (!exact || line.data[prefix.length] == '\t') // and matches `prefix` exactly, if applicable
+            && ( // and matches `prefix` exactly, if applicable
+                !exact
+                || strview_has_char_at(line, prefix.length, '\t')
+            )
             && parse_ctags_line(tag, line) // and is a valid tags(5) entry
         ) {
             // Advance the position; `tag` has been filled by parse_ctags_line()
