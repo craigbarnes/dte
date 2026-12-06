@@ -1,0 +1,119 @@
+syntax xkb
+
+# For XKB keymap files
+# https://xkbcommon.org/doc/current/keymap-text-format-v1-v2.html#xkb-file
+state start code
+    char " \t\n" this
+    char # comment
+    str // comment
+    char '"' string
+    char < keyname
+    char 0 zero
+    char 1-9 dec
+    char -b a-zA-Z_ ident
+    eat this
+
+state comment
+    char "\n" start
+    eat this
+
+state string
+    char '"' start string
+    char "\\" string-esc
+    char "\n" start
+    eat this
+
+# https://xkbcommon.org/doc/current/keymap-text-format-v1-v2.html#literals
+state string-esc special
+    char 'befnrtv"\' string special
+    char 0-7 oct1
+    char u string-u
+    char "\n" start
+    eat string error
+
+state oct1 special
+    char 0-7 oct2
+    noeat string
+
+state oct2 special
+    char 0-7 oct3
+    noeat string
+
+state oct3 special
+    char 0-7 string special
+    noeat string
+
+state string-u special
+    char '{' string-uhex
+    recolor error 1
+    noeat string
+
+state string-uhex special
+    char 0-9a-fA-F this
+    char '}' string special
+    char "\n" start
+    eat string error
+
+state keyname special
+    char > start special
+    char "\n" start
+    eat this
+
+state zero numeric
+    char xX hex
+    char '.' float
+    char 0-9 dec
+    noeat check-suffix
+
+state hex numeric
+    char 0-9a-fA-F this
+    noeat check-suffix
+
+state dec numeric
+    char 0-9 this
+    char '.' float
+    char eE exp
+    noeat check-suffix
+
+state float numeric
+    char 0-9 this
+    char eE exp
+    noeat check-suffix
+
+state exp numeric
+    char -- '+-' exp-digit
+    char 0-9 exp-digit
+    noeat check-suffix
+
+state exp-digit numeric
+    char 0-9 this
+    noeat check-suffix
+
+state check-suffix error
+    char -b a-zA-Z0-9_ this
+    noeat start
+
+state ident
+    char -b a-zA-Z0-9_ this
+    inlist keyword start
+    inlist section start
+    inlist constant start
+    noeat start
+
+# https://xkbcommon.org/doc/current/keymap-text-format-v1-v2.html#keywords
+list keyword \
+    action alias alphanumeric_keys alternate_group alternate augment \
+    default function_keys group hidden include indicator interpret key \
+    keypad_keys keys logo mod_map modifier_keys modmap modifier_map \
+    outline overlay override partial replace row section shape solid \
+    text type virtual_modifiers virtual
+
+list section \
+    xkb_compat_map xkb_compat xkb_compatibility_map xkb_compatibility \
+    xkb_geometry xkb_keycodes xkb_keymap xkb_layout xkb_semantics \
+    xkb_symbols xkb_types
+
+list constant \
+    False True NoSymbol None all any
+
+default keyword section
