@@ -130,6 +130,7 @@ typedef enum {
     VHDL,
     VIML,
     WEECHATLOG,
+    XKB,
     XML,
     XRESOURCES,
     YACC,

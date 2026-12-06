@@ -126,6 +126,7 @@ const char builtin_filetype_names[NR_BUILTIN_FILETYPES][12] = {
     [VHDL] = "vhdl",
     [VIML] = "viml",
     [WEECHATLOG] = "weechatlog",
+    [XKB] = "xkb",
     [XML] = "xml",
     [XRESOURCES] = "xresources",
     [YACC] = "yacc",

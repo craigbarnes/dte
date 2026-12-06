@@ -90,6 +90,8 @@ static void test_find_ft_filename(TestContext *ctx)
         {"/etc/pam.d/login", "config"},
         {"/etc/iptables/iptables.rules", "config"},
         {"/etc/iptables/ip6tables.rules", "config"},
+        {"/usr/share/xkeyboard-config-2/symbols/us", "xkb"},
+        {"/usr/share/alsa/alsa.conf", "config"},
         {"/root/.bash_profile", "sh"},
         {".bash_profile", "sh"},
         {".clang-format", "yaml"},
@@ -387,6 +389,7 @@ static void test_is_ft(TestContext *ctx)
     EXPECT_TRUE(is_ft(&a, "pkg-config"));
     EXPECT_TRUE(is_ft(&a, "rst"));
     EXPECT_TRUE(is_ft(&a, "sh"));
+    EXPECT_TRUE(is_ft(&a, "xkb"));
     EXPECT_TRUE(is_ft(&a, "yaml"));
     EXPECT_TRUE(is_ft(&a, "zig"));
 
