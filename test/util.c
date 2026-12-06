@@ -862,6 +862,11 @@ static void test_string_view(TestContext *ctx)
     EXPECT_TRUE(strview_has_prefix_icase(sv, "TEst"));
     EXPECT_FALSE(strview_has_prefix(sv, "TEst"));
     EXPECT_FALSE(strview_has_prefix_icase(sv, "TEst_"));
+    EXPECT_TRUE(strview_has_char_at(sv, 0, 't'));
+    EXPECT_TRUE(strview_has_char_at(sv, 6, 'g'));
+    EXPECT_FALSE(strview_has_char_at(sv, 1, 'x'));
+    EXPECT_FALSE(strview_has_char_at(sv, sv.length, '\0'));
+    EXPECT_FALSE(strview_has_char_at(sv, sv.length + 1, 'x'));
 
     sv = string_view(sv.data, sv.length);
     EXPECT_TRUE(strview_equal(sv, sv));
@@ -892,6 +897,9 @@ static void test_string_view(TestContext *ctx)
     EXPECT_TRUE(strview_equal(sv, sv));
     EXPECT_TRUE(strview_equal_icase(sv, sv));
     EXPECT_FALSE(strview_contains_char_type(sv, ASCII_DIGIT));
+    EXPECT_EQ(strview_blank_prefix_length(sv), 0);
+    EXPECT_EQ(strview_blank_suffix_length(sv), 0);
+    EXPECT_EQ(strview_char_suffix_length(sv, '\0'), 0);
     EXPECT_TRUE(strview_isblank(sv));
     EXPECT_EQ(strview_trim_left(&sv), 0);
     EXPECT_EQ(strview_trim_right(&sv), 0);
@@ -901,6 +909,8 @@ static void test_string_view(TestContext *ctx)
     EXPECT_TRUE(strview_has_prefix(sv, ""));
     EXPECT_TRUE(strview_has_suffix(sv, ""));
     EXPECT_TRUE(strview_has_prefix_icase(sv, ""));
+    EXPECT_FALSE(strview_has_char_at(sv, 0, 'x'));
+    EXPECT_FALSE(strview_has_char_at(sv, 9, 'y'));
     EXPECT_EQ(strview_remove_prefix(&sv, 0), 0);
     EXPECT_EQ(strview_remove_suffix(&sv, 0), 0);
     EXPECT_NULL(sv.data);

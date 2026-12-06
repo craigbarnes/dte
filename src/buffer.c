@@ -302,7 +302,7 @@ static int indent_len(StringView line, uint8_t indents_bitmask, bool *tab_indent
         *tab_indent = true;
         return tabs * 8;
     }
-    if (line.length > spaces && line.data[spaces] == '*') {
+    if (strview_has_char_at(line, spaces, '*')) {
         // '*' after indent, could be long C style comment
         if (spaces & 1 || allow_odd_indent(indents_bitmask)) {
             return spaces - 1;

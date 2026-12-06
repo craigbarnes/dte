@@ -107,7 +107,7 @@ bool line_has_opening_brace(StringView line)
 bool line_has_closing_brace(StringView line)
 {
     strview_trim_left(&line);
-    return line.length > 0 && line.data[0] == '}';
+    return strview_has_char_at(line, 0, '}');
 }
 
 /*

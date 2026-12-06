@@ -125,7 +125,8 @@ char *path_relative(const char *abs, const char *cwd)
 
 static bool path_has_dir_prefix(StringView path, StringView dir)
 {
-    return strview_has_sv_prefix(path, dir) && path.data[dir.length] == '/';
+    size_t n = dir.length;
+    return strview_has_sv_prefix(path, dir) && strview_has_char_at(path, n, '/');
 }
 
 char *short_filename_cwd(const char *abs, const char *cwd, StringView home)
