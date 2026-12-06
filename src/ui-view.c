@@ -266,34 +266,18 @@ static void line_info_set_line (
     StringView line,
     const TermStyle **styles
 ) {
-    BUG_ON(line.length == 0);
-    BUG_ON(line.data[line.length - 1] != '\n');
+    BUG_ON(!line.length || line.data[line.length - 1] != '\n');
+    strview_remove_suffix(&line, 1); // Remove trailing newline
 
     info->line = line.data;
-    info->size = line.length - 1;
+    info->size = line.length;
     info->pos = 0;
     info->styles = styles;
+    info->indent_size = strview_blank_prefix_length(line);
 
-    {
-        size_t i, n;
-        for (i = 0, n = info->size; i < n; i++) {
-            char ch = info->line[i];
-            if (ch != '\t' && ch != ' ') {
-                break;
-            }
-        }
-        info->indent_size = i;
-    }
-
+    size_t trailing = strview_blank_suffix_length(line);
     static_assert_compatible_types(info->trailing_ws_offset, size_t);
-    info->trailing_ws_offset = SIZE_MAX;
-    for (ssize_t i = info->size - 1; i >= 0; i--) {
-        char ch = info->line[i];
-        if (ch != '\t' && ch != ' ') {
-            break;
-        }
-        info->trailing_ws_offset = i;
-    }
+    info->trailing_ws_offset = trailing ? line.length - trailing : SIZE_MAX;
 }
 
 static void print_line (
