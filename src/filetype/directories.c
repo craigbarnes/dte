@@ -15,10 +15,24 @@ static const DirPrefixMap etc_dirs[] = {
     {SV("pam.d/"), SV(""), CONFIG},
     {SV("sudoers.d/"), SV(""), CONFIG},
     {SV("systemd/"), SV(".conf"), INI},
+    {SV("tmpfiles.d/"), SV(".conf"), TMPFILES},
+    {SV("udev/rules.d/"), SV(".rules"), UDEV},
     {SV(""), SV(".conf"), CONFIG},
 };
 
+static const DirPrefixMap run_dirs[] = {
+    {SV("tmpfiles.d/"), SV(".conf"), TMPFILES},
+    {SV("udev/rules.d/"), SV(".rules"), UDEV},
+};
+
+static const DirPrefixMap usr_lib_dirs[] = {
+    {SV("tmpfiles.d/"), SV(".conf"), TMPFILES},
+    {SV("udev/rules.d/"), SV(".rules"), UDEV},
+};
+
 static const DirPrefixMap usr_share_dirs[] = {
+    {SV("user-tmpfiles.d/"), SV(".conf"), TMPFILES},
+    {SV("xkeyboard-config-2/rules/"), SV(""), XKB_RULES},
     {SV("xkeyboard-config-2/"), SV(""), XKB},
     {SV(""), SV(".conf"), CONFIG},
 };
@@ -31,6 +45,9 @@ typedef struct {
 
 static const TopLevelDirPrefixMap top_level_dirs[] = {
     {SV("/etc/"), etc_dirs, ARRAYLEN(etc_dirs)},
+    {SV("/run/"), run_dirs, ARRAYLEN(run_dirs)},
+    {SV("/usr/lib/"), usr_lib_dirs, ARRAYLEN(usr_lib_dirs)},
+    {SV("/usr/local/lib/"), usr_lib_dirs, ARRAYLEN(usr_lib_dirs)},
     {SV("/usr/share/"), usr_share_dirs, ARRAYLEN(usr_share_dirs)},
     {SV("/usr/local/share/"), usr_share_dirs, ARRAYLEN(usr_share_dirs)},
 };

@@ -120,11 +120,13 @@ typedef enum {
     TEXINFO,
     TEXMFCNF,
     TLVERILOG,
+    TMPFILES, // systemd tmpfiles.d(5) configs
     TMUX,
     TOML,
     TSV,
     TYPESCRIPT,
     TYPST,
+    UDEV, // Linux udev(7) rules
     VALA,
     VCARD,
     VERILOG,
@@ -132,6 +134,7 @@ typedef enum {
     VIML,
     WEECHATLOG,
     XKB,
+    XKB_RULES, // xkeyboard-config(7) rules files
     XML,
     XRESOURCES,
     YACC,
