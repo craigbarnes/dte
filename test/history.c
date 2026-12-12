@@ -151,11 +151,12 @@ static void test_history_search(TestContext *ctx)
     h.filename = xstrdup(filename);
     history_save(&h, NULL);
     history_free(&h);
-    char *buf = NULL;
-    ssize_t n = read_file(filename, &buf, 4096);
-    EXPECT_EQ(n, 14);
-    EXPECT_STREQ(buf, "one\ntwo\nthree\n");
-    free(buf);
+
+    static const char expected[] = "one\ntwo\nthree\n";
+    char buf[32];
+    ssize_t n = buf_read_file(filename, buf, sizeof(buf));
+    EXPECT_EQ3(n, 14, sizeof(expected) - 1);
+    EXPECT_MEMEQ(buf, MAX(n, 0), expected, sizeof(expected) - 1);
 }
 
 // This test is done to ensure the HashMap can handle the constant

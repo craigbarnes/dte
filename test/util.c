@@ -3742,31 +3742,19 @@ static void test_mem_intern(TestContext *ctx)
     }
 }
 
-static void test_read_file(TestContext *ctx)
+static void test_buf_read_file(TestContext *ctx)
 {
-    char *buf = NULL;
-    ASSERT_EQ(read_file("/dev/null", &buf, 64), 0);
-    ASSERT_NONNULL(buf);
-    EXPECT_UINT_EQ((unsigned char)buf[0], '\0');
-    free(buf);
-
-    buf = NULL;
+    char buf[64];
     errno = 0;
-    EXPECT_EQ(read_file("test/data/", &buf, 64), -1);
+    EXPECT_EQ(buf_read_file("test/data/", buf, 64), -1);
     EXPECT_EQ(errno, EISDIR);
-    EXPECT_NULL(buf);
-    free(buf);
 
-    buf = NULL;
     errno = 0;
-    EXPECT_EQ(read_file("test/data/3lines.txt", &buf, 1), -1);
+    EXPECT_EQ(buf_read_file("test/data/3lines.txt", buf, 1), -1);
     EXPECT_EQ(errno, EFBIG);
-    EXPECT_NULL(buf);
-    free(buf);
 
-    ssize_t size = read_file("test/data/3lines.txt", &buf, 512);
+    ssize_t size = buf_read_file("test/data/3lines.txt", buf, sizeof(buf));
     EXPECT_EQ(size, 26);
-    ASSERT_NONNULL(buf);
     size_t pos = 0;
     const char *line = buf_next_line(buf, &pos, size);
     EXPECT_STREQ(line, "line #1");
@@ -3779,6 +3767,14 @@ static void test_read_file(TestContext *ctx)
     line = buf_next_line(buf, &pos, size);
     EXPECT_STREQ(line, "  line #3");
     EXPECT_EQ3(pos, size, 26);
+}
+
+static void test_read_file(TestContext *ctx)
+{
+    char *buf = NULL;
+    ASSERT_EQ(read_file("/dev/null", &buf, 64), 0);
+    ASSERT_NONNULL(buf);
+    EXPECT_UINT_EQ((unsigned char)buf[0], '\0');
     free(buf);
 }
 
@@ -4124,6 +4120,7 @@ static const TestEntry tests[] = {
     TEST(test_xmul),
     TEST(test_xadd),
     TEST(test_mem_intern),
+    TEST(test_buf_read_file),
     TEST(test_read_file),
     TEST(test_xfopen),
     TEST(test_xstdio),

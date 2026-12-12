@@ -78,8 +78,8 @@ static void test_next_tag(TestContext *ctx)
         {"hashmap_resize", 'f', true},
     };
 
-    char *buf;
-    ssize_t len = read_file("test/data/ctags.txt", &buf, 8192);
+    char buf[4096];
+    ssize_t len = buf_read_file("test/data/ctags.txt", buf, sizeof(buf));
     ASSERT_TRUE(len >= 64);
     StringView src = string_view(buf, len);
     StringView prefix = strview("");
@@ -103,8 +103,6 @@ static void test_next_tag(TestContext *ctx)
     EXPECT_FALSE(next_tag(src, &pos, prefix, false, &t));
     pos = 0;
     EXPECT_FALSE(next_tag(src, &pos, prefix, true, &t));
-
-    free(buf);
 }
 
 static const TestEntry tests[] = {
