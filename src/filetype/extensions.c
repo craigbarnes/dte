@@ -127,6 +127,13 @@ static const struct FileExtensionMap {
     {"jsonl", JSON},
     {"jspre", JAVASCRIPT},
     {"kdl", KDL},
+    {"kicad_dru", SEXP}, // Design rules (https://dev-docs.kicad.org/en/import-formats/pads/index.html#_differential_pairs_diffpair)
+    {"kicad_mod", SEXP}, // Footprint library
+    {"kicad_pcb", SEXP}, // Printed circuit board
+    {"kicad_pro", JSON}, // KiCad project
+    {"kicad_sch", SEXP}, // Schematic (https://dev-docs.kicad.org/en/file-formats/index.html)
+    {"kicad_sym", SEXP}, // Symbol library
+    {"kicad_wks", SEXP}, // Work sheet
     {"kml", XML},
     {"ksh", SH},
     {"kt", KOTLIN},

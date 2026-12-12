@@ -104,6 +104,7 @@ const char builtin_filetype_names[NR_BUILTIN_FILETYPES][12] = {
     [SCHEME] = "scheme",
     [SCSS] = "scss",
     [SED] = "sed",
+    [SEXP] = "sexp",
     [SH] = "sh",
     [SLINT] = "slint",
     [SQL] = "sql",

@@ -54,6 +54,8 @@ static void test_find_ft_filename(TestContext *ctx)
         {"test.d2", "d2"},
         {"test.gcode", "gcode"},
         {"test.json", "json"},
+        {"test.kicad_pro", "json"},
+        {"test.kicad_sch", "sexp"},
         {"test.kt", "kotlin"},
         {"test.kts", "kotlin"},
         {"test.l", "lex"},

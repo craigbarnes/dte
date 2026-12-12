@@ -108,6 +108,7 @@ typedef enum {
     SCHEME,
     SCSS,
     SED,
+    SEXP, // S-expression
     SH,
     SLINT,
     SQL,
