@@ -1,5 +1,7 @@
 #include "test.h"
 #include "ctags.h"
+#include "editor.h"
+#include "search.h"
 #include "util/readfile.h"
 
 static void test_parse_ctags_line(TestContext *ctx)
@@ -103,6 +105,28 @@ static void test_next_tag(TestContext *ctx)
     EXPECT_FALSE(next_tag(src, &pos, prefix, false, &t));
     pos = 0;
     EXPECT_FALSE(next_tag(src, &pos, prefix, true, &t));
+
+    // ASan regression test for commit ca68bc98390c9e6258
+    static const char malformed[3] = "foo"; // Deliberately NOT null-terminated
+    src = string_view(malformed, sizeof(malformed));
+    pos = 0;
+    EXPECT_FALSE(next_tag(src, &pos, strview("foo"), true, &t));
+}
+
+// This is guaranteed to be an invalid expression in any POSIX-conforming
+// regcomp(3) implementation (see: POSIX 2024 §9.3.6, item 3).
+// https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html#tag_09_03_06
+#define INVALID_REGEX_PATTERN "\\1"
+
+static void test_search_tag(TestContext *ctx)
+{
+    EditorState *e = ctx->userdata;
+
+    // ASan regression test for commit d3b0918a1e845dfd
+    ErrorBuffer eb = {.print_to_stderr = false};
+    EXPECT_FALSE(search_tag(e->view, &eb, INVALID_REGEX_PATTERN));
+    EXPECT_TRUE(eb.is_error);
+    EXPECT_EQ(eb.nr_errors, 1);
 }
 
 static const TestEntry tests[] = {
@@ -110,4 +134,9 @@ static const TestEntry tests[] = {
     TEST(test_next_tag),
 };
 
+static const TestEntry tests_late[] = {
+    TEST(test_search_tag),
+};
+
 const TestGroup ctags_tests = TEST_GROUP(tests);
+const TestGroup ctags_tests_late = TEST_GROUP(tests_late);

@@ -534,6 +534,12 @@ static void test_complete_command(TestContext *ctx)
     complete_command_next(e);
     EXPECT_STRING_EQ_CSTRING(&c->buf, "wflip -- -");
     reset_completion(c);
+
+    // UBSan regression test for commit cc5ace5367278662de
+    cmdline_set_text(c, "set invalid ");
+    complete_command_next(e);
+    EXPECT_STRING_EQ_CSTRING(&c->buf, "set invalid ");
+    reset_completion(c);
 }
 
 // This should only be run after init_headless_mode() because the completions

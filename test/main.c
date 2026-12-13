@@ -148,6 +148,7 @@ int main(int argc, char *argv[])
     run_tests(&ctx, &config_tests);
     run_tests(&ctx, &bind_tests);
     run_tests(&ctx, &cmdline_tests_late);
+    run_tests(&ctx, &ctags_tests_late);
     run_tests(&ctx, &buffer_tests);
     run_tests(&ctx, &indent_tests_late);
     run_tests(&ctx, &bookmark_tests);

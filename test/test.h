@@ -122,6 +122,7 @@ extern const TestGroup cmdline_tests_late;
 extern const TestGroup command_tests;
 extern const TestGroup config_tests;
 extern const TestGroup ctags_tests;
+extern const TestGroup ctags_tests_late;
 extern const TestGroup deinit_tests;
 extern const TestGroup dump_tests;
 extern const TestGroup editorconfig_tests;
