@@ -1,0 +1,36 @@
+require c-uchar
+
+syntax .c-esc
+
+state start special
+    char "abfnrtv'\\\"" END special
+    char 0-3 oct1
+    char 4-7 oct2
+    char x hex0
+    char u .c-uchar4:END special
+    char U .c-uchar8:END special
+    # Eat any invalid byte except \n
+    char -n "\n" END error
+    noeat END
+
+state oct1 special
+    char 0-7 oct2
+    noeat END
+
+state oct2 special
+    char 0-7 END special
+    noeat END
+
+state hex0 special
+    char 0-9a-fA-F hex1
+    noeat END
+
+state hex1 special
+    char 0-9a-fA-F hex2
+    noeat END
+
+# In strings "\xaff" is an error but "\xafg" is not.
+# In chars both are errors.
+state hex2 special
+    char 0-9a-fA-F END error
+    noeat END

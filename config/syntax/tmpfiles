@@ -1,0 +1,113 @@
+require c-escape
+
+syntax .tmpfiles-esc
+
+state start special
+    char s END special
+    noeat .c-esc:END
+
+syntax .tmpfiles-specifier
+
+state specifier
+    char "aAbBCDgGhHlLmMoqStTuUvVwW%" END special
+    recolor error 1
+    # Eat any invalid byte except \n
+    char -n "\n" END error
+    noeat END
+
+# https://www.freedesktop.org/software/systemd/man/latest/tmpfiles.d.html
+syntax tmpfiles
+
+state start
+    char " \t\n" this
+    char # comment
+    noeat type
+
+state type
+    char -bn " \t\n" this
+    recolor keyword
+    noeat path-start
+
+state path-start code
+    char " \t" this
+    char "\n" start
+    noeat path
+
+state path code
+    char " \t" pre-mode
+    char '"' path-string
+    char '\' .tmpfiles-esc:this
+    char '%' .tmpfiles-specifier:this special
+    char "\n" start
+    eat this
+
+state pre-mode code
+    char " \t" this
+    char "\n" start
+    char : mode perms-mod
+    char ~ mode perms-mod
+    noeat mode
+
+state mode perms
+    char -bn " \t\n" this
+    bufis -- "-" pre-user perms-dash
+    char " \t" pre-user
+    char "\n" start
+    eat this
+
+state pre-user code
+    char " \t" this
+    char "\n" start
+    char : user user-mod
+    noeat user
+
+state user
+    char -bn " \t\n" this
+    bufis -- "-" pre-group user-dash
+    char " \t" pre-group
+    char "\n" start
+    eat this
+
+state pre-group code
+    char " \t" this
+    char "\n" start
+    char : group group-mod
+    noeat group
+
+state group
+    char -bn " \t\n" this
+    bufis -- "-" args group-dash
+    char " \t" args
+    char "\n" start
+    eat this
+
+state path-string string
+    char '"' path string
+    char '\' .tmpfiles-esc:this
+    char '%' .tmpfiles-specifier:this special
+    char "\n" start
+    eat this
+
+state args code
+    char " \t" this
+    char '"' string
+    char '\' .tmpfiles-esc:this
+    char '%' .tmpfiles-specifier:this special
+    char "\n" start
+    eat this
+
+state string
+    char '"' args string
+    char '\' .tmpfiles-esc:this
+    char '%' .tmpfiles-specifier:this special
+    char "\n" start
+    eat this
+
+state comment
+    char "\n" start
+    eat this
+
+default numeric perms
+default type user group
+default text perms-dash user-dash group-dash
+default special perms-mod user-mod group-mod

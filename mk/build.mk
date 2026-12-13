@@ -12,8 +12,9 @@ BUILTIN_SYNTAX_FILES ?= \
     gitblame gitcommit gitignore gitlog gitnote gitrebase gitstash go \
     gomod hare haskell html ini java javascript json jsonc lisp lrc lua \
     mail make man markdown meson nftables nginx ninja php python robotstxt \
-    roff ruby scheme sed sexp sh sql tex texmfcnf tmux vala weechatlog xkb \
-    xml xresources zig inc/c-comment inc/c-uchar inc/diff inc/json-num
+    roff ruby scheme sed sexp sh sql tex texmfcnf tmpfiles tmux vala \
+    weechatlog xkb xml xresources zig inc/c-comment inc/c-escape \
+    inc/c-uchar inc/diff inc/json-num
 
 BUILTIN_SCRIPTS ?= \
     fzf.sh git-changes.sh help.sh lf-wrapper.sh longest-line.awk \
