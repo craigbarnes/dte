@@ -94,11 +94,25 @@ static void test_find_ft_filename(TestContext *ctx)
         {"/etc/iptables/ip6tables.rules", "config"},
         {"/etc/udev/rules.d/70-uaccess.rules", "udev"},
         {"/usr/lib/udev/rules.d/60-evdev.rules", "udev"},
+        {"/usr/local/lib/udev/rules.d/60-local.rules", "udev"},
         {"/etc/tmpfiles.d/example.conf", "tmpfiles"},
         {"/usr/lib/tmpfiles.d/tmp.conf", "tmpfiles"},
+        {"/usr/local/lib/tmpfiles.d/local.conf", "tmpfiles"},
         {"/run/tmpfiles.d/runtime.conf", "tmpfiles"},
+        {"/usr/share/user-tmpfiles.d/example.conf", "tmpfiles"},
+        {"/home/user/.config/user-tmpfiles.d/example.conf", "tmpfiles"},
+        {"/home/user/.local/share/user-tmpfiles.d/example.conf", "tmpfiles"},
+        {"/home/other/.config/user-tmpfiles.d/example.conf", "tmpfiles"},
+        {"/Users/alice/.config/user-tmpfiles.d/example.conf", "tmpfiles"},
+        {"/var/home/bob/.config/user-tmpfiles.d/example.conf", "tmpfiles"},
+        {"/home/user/.config/user-tmpfiles.d/example.txt", NULL},
+        {"/home/user/.config/example.conf", NULL},
+        {"/home/.config/user-tmpfiles.d/example.conf", NULL},
+        {"/home/user/.config/xkb/symbols/custom", "xkb"},
+        {"/home/user/.config/xkb/rules/evdev", "xkb-rules"},
         {"/usr/share/xkeyboard-config-2/symbols/us", "xkb"},
         {"/usr/share/xkeyboard-config-2/rules/base", "xkb-rules"},
+        {"/usr/local/share/xkeyboard-config-2/rules/evdev", "xkb-rules"},
         {"/usr/share/alsa/alsa.conf", "config"},
         {"/root/.bash_profile", "sh"},
         {".bash_profile", "sh"},
@@ -186,6 +200,10 @@ static void test_find_ft_filename(TestContext *ctx)
     FOR_EACH_I(i, tests) {
         const char *ft = find_ft(&arr, tests[i].filename, empty_line);
         IEXPECT_STREQ(ft, tests[i].expected_filetype);
+
+        if (tests[i].filename) {
+            EXPECT_NULL(strstr(tests[i].filename, "//"));
+        }
     }
 }
 

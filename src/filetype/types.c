@@ -107,6 +107,7 @@ const char builtin_filetype_names[NR_BUILTIN_FILETYPES][12] = {
     [SEXP] = "sexp",
     [SH] = "sh",
     [SLINT] = "slint",
+    [SPA_JSON] = "spa-json",
     [SQL] = "sql",
     [STEP] = "step",
     [SWIFT] = "swift",

@@ -111,6 +111,7 @@ typedef enum {
     SEXP, // S-expression
     SH,
     SLINT,
+    SPA_JSON, // JSON superset, as used by PipeWire and WirePlumber
     SQL,
     STEP,
     SWIFT,
