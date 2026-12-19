@@ -108,6 +108,16 @@ static inline bool string_remove_matching_suffix(String *s, StringView suffix)
     return has_suffix;
 }
 
+static inline bool string_remove_trailing_lf_or_crlf(String *s)
+{
+    if (string_remove_matching_suffix(s, strview("\n"))) {
+        string_remove_matching_suffix(s, strview("\r"));
+        return true;
+    }
+
+    return false;
+}
+
 char *string_reserve_space(String *s, size_t more) NONNULL_ARGS_AND_RETURN;
 void string_append_byte(String *s, unsigned char byte) NONNULL_ARGS;
 size_t string_append_codepoint(String *s, CodePoint u) NONNULL_ARGS;

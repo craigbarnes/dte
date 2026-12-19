@@ -392,11 +392,8 @@ ssize_t handle_exec (
 
     string_free(&ctx.outputs[1]);
     String *output = &ctx.outputs[0];
-    bool strip_trailing_newline = (exec_flags & EXECFLAG_STRIP_NL);
-    if (strip_trailing_newline && output_to_buffer) {
-        if (string_remove_matching_suffix(output, strview("\n"))) {
-            string_remove_matching_suffix(output, strview("\r"));
-        }
+    if ((exec_flags & EXECFLAG_STRIP_NL) && output_to_buffer) {
+        string_remove_trailing_lf_or_crlf(output);
     }
 
     if (!output_to_buffer) {
