@@ -1029,7 +1029,7 @@ static void test_strview_from_slice(TestContext *ctx)
     EXPECT_STRVIEW_EQ_CSTRING(strview_from_slice(src, 3, 7), "3456");
     EXPECT_STRVIEW_EQ_CSTRING(strview_from_slice(src, 0, sizeof(src) - 1), src);
 
-    static const StringView sv = STRING_VIEW("0123456789");
+    static const StringView sv = SV("0123456789");
     EXPECT_STRVIEW_EQ_CSTRING(strview_suffix(sv, 0), "0123456789");
     EXPECT_STRVIEW_EQ_CSTRING(strview_suffix(sv, 4), "456789");
     EXPECT_STRVIEW_EQ_CSTRING(strview_suffix(sv, 7), "789");
@@ -1039,7 +1039,7 @@ static void test_strview_from_slice(TestContext *ctx)
 
 static void test_get_delim(TestContext *ctx)
 {
-    static const StringView input = STRING_VIEW("-x-y-foo--bar--");
+    static const StringView input = SV("-x-y-foo--bar--");
     static const char parts[][4] = {"", "x", "y", "foo", "", "bar", "", ""};
     const size_t nparts = ARRAYLEN(parts);
     const size_t part_size = ARRAYLEN(parts[0]);

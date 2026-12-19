@@ -184,7 +184,7 @@ static void test_parse_command_arg(TestContext *ctx)
     string_free(&arg);
 
     // Built-in vars (expand to nothing; buffer isn't initialized yet)
-    static const StringView vars = STRING_VIEW (
+    static const StringView vars = SV (
         "' '$FILE"
         "' '$FILEDIR"
         "' '$RFILE"

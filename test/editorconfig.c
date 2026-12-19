@@ -9,7 +9,7 @@
 
 static void test_ini_parse(TestContext *ctx)
 {
-    static const StringView input = STRING_VIEW (
+    static const StringView input = SV (
         " \t  key = val   \n"
         "\n"
         " \t [section 1]  \n"

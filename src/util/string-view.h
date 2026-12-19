@@ -21,15 +21,13 @@ typedef struct {
     size_t length;
 } StringView;
 
-// Expands to the 2 values expected for e.g. printf("%.*s", ...)
-#define SV_FMT(sv) (int)(sv).length, (sv).data
-
-#define STRING_VIEW(s) { \
+#define SV(s) { \
     .data = s, \
     .length = STRLEN(s) \
 }
 
-#define SV(s) STRING_VIEW(s)
+// Expands to the 2 values expected for e.g. printf("%.*s", ...)
+#define SV_FMT(sv) (int)(sv).length, (sv).data
 
 static inline StringView string_view(const char *str, size_t length)
 {

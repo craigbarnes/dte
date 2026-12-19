@@ -127,7 +127,7 @@ static EditorConfigOptions editorconfig_options_init(void)
 
 static void editorconfig_parse(StringView input, EditorConfigContext *ctx)
 {
-    static const StringView utf8_bom = STRING_VIEW("\xEF\xBB\xBF");
+    static const StringView utf8_bom = SV("\xEF\xBB\xBF");
     bool has_utf8_bom = strview_has_sv_prefix(input, utf8_bom);
 
     IniParser ini = {

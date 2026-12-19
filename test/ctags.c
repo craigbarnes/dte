@@ -54,7 +54,7 @@ static void test_parse_ctags_line(TestContext *ctx)
     EXPECT_FALSE(parse_ctags_line(&tag, line));
     free_tag(&tag);
 
-    line = (StringView)STRING_VIEW("tag-name\tfile.txt\t/^embedded NUL \0 char/\tf");
+    line = (StringView)SV("tag-name\tfile.txt\t/^embedded NUL \0 char/\tf");
     EXPECT_FALSE(parse_ctags_line(&tag, line));
     free_tag(&tag);
 }

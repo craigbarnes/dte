@@ -173,7 +173,7 @@ UNITTEST {
     CHECK_STRUCT_ARRAY(color_suffixes, suffix);
 
     // NOLINTBEGIN(bugprone-assert-side-effect)
-    StringView k = STRING_VIEW("xtermz");
+    StringView k = SV("xtermz");
     BUG_ON(BSEARCH(&k, terms, term_name_compare));
     k.length--;
     BUG_ON(!BSEARCH(&k, terms, term_name_compare));
