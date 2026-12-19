@@ -101,6 +101,13 @@ static inline bool string_has_suffix(const String *s, StringView suffix)
     return strview_has_sv_suffix(strview_from_string(s), suffix);
 }
 
+static inline bool string_remove_matching_suffix(String *s, StringView suffix)
+{
+    bool has_suffix = string_has_suffix(s, suffix);
+    s->len -= has_suffix ? suffix.length : 0;
+    return has_suffix;
+}
+
 char *string_reserve_space(String *s, size_t more) NONNULL_ARGS_AND_RETURN;
 void string_append_byte(String *s, unsigned char byte) NONNULL_ARGS;
 size_t string_append_codepoint(String *s, CodePoint u) NONNULL_ARGS;
