@@ -210,10 +210,11 @@ static void insert_to_selection (
 static void show_spawn_error_msg(ErrorBuffer *ebuf, StringView errstr, int err)
 {
     if (err <= 0) {
-        // spawn() returned an error code instead of an exit code, which
-        // indicates that something failed before (or during) the child
-        // process exec(3p), or that an error occurred in wait_child().
-        // In this case, error_msg() has already been called.
+        // If err is negative, spawn() returned an error code instead
+        // of an exit code, which indicates that something failed
+        // before (or during) the child process exec(3p), or that an
+        // error occurred in wait_child(). In this case, error_msg()
+        // has already been called. `err == 0` indicates success.
         return;
     }
 
@@ -227,13 +228,14 @@ static void show_spawn_error_msg(ErrorBuffer *ebuf, StringView errstr, int err)
         xsnprintf(msg, sizeof(msg), ": \"%.*s\"", (int)len, line.data);
     }
 
-    if (err >= 256) {
-        int sig = err >> 8;
-        const char *str = strsignal(sig);
-        error_msg(ebuf, "Child received signal %d (%s)%s", sig, str ? str : "??", msg);
-    } else if (err) {
+    if (err < 256) {
         error_msg(ebuf, "Child returned %d%s", err, msg);
+        return;
     }
+
+    int sig = err >> 8;
+    const char *str = strsignal(sig);
+    error_msg(ebuf, "Child received signal %d (%s)%s", sig, str ? str : "??", msg);
 }
 
 static size_t msgs_idx_from_exec_action(ExecAction action)
