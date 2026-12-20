@@ -37,7 +37,7 @@ static bool insert_paste(EditorState *e, const ModeHandler *handler, bool bracke
     } else {
         CommandLine *c = &e->cmdline;
         string_replace_byte(&str, '\n', ' ');
-        c->pos += string_insert_buf(&c->buf, c->pos, str.buffer, str.len);
+        c->pos += string_insert_string(&c->buf, c->pos, &str);
         c->search_pos = NULL;
     }
     string_free(&str);

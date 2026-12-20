@@ -24,6 +24,7 @@ typedef struct {
 #define string_append_literal(s, x) string_append_buf(s, x, STRLEN(x))
 
 size_t string_append_buf(String *s, const char *ptr, size_t len) NONNULL_ARG(1) NONNULL_ARG_IF_NONZERO_LENGTH(2, 3);
+size_t string_insert_buf(String *s, size_t pos, const char *buf, size_t len) NONNULL_ARG(1) NONNULL_ARG_IF_NONZERO_LENGTH(3, 4);
 
 static inline size_t string_size_round_up(size_t min_size)
 {
@@ -74,6 +75,11 @@ static inline size_t string_append_strview(String *s, StringView sv)
     return string_append_buf(s, sv.data, sv.length);
 }
 
+static inline size_t string_insert_string(String *s1, size_t pos, const String *s2)
+{
+    return string_insert_buf(s1, pos, s2->buffer, s2->len);
+}
+
 static inline void string_replace_byte(String *s, char byte, char rep)
 {
     strn_replace_byte(s->buffer, s->len, byte, rep);
@@ -122,7 +128,6 @@ char *string_reserve_space(String *s, size_t more) NONNULL_ARGS_AND_RETURN;
 void string_append_byte(String *s, unsigned char byte) NONNULL_ARGS;
 size_t string_append_codepoint(String *s, CodePoint u) NONNULL_ARGS;
 size_t string_insert_codepoint(String *s, size_t pos, CodePoint u) NONNULL_ARGS;
-size_t string_insert_buf(String *s, size_t pos, const char *buf, size_t len) NONNULL_ARG(1) NONNULL_ARG_IF_NONZERO_LENGTH(3, 4);
 size_t string_append_memset(String *s, unsigned char byte, size_t len) NONNULL_ARGS;
 void string_sprintf(String *s, const char *fmt, ...) PRINTF(2) NONNULL_ARGS;
 char *string_steal_cstring(String *s) NONNULL_ARGS_AND_RETURN WARN_UNUSED_RESULT;

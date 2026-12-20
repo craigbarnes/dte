@@ -6,6 +6,7 @@
 #include "block-iter.h"
 #include "buffer.h"
 #include "change.h"
+#include "command/serialize.h"
 #include "commands.h"
 #include "ctags.h"
 #include "editor.h"
@@ -57,8 +58,22 @@ static const struct {
     [EXEC_WORD] = {"word", IN},
 };
 
+static const struct {
+    char name[8];
+    uint8_t flags;
+} cmdline_exec_map[] = {
+    [CEXEC_ARGS] = {"args", OUT},
+    [CEXEC_BUFFER] = {"buffer", IN | OUT},
+    [CEXEC_COMMAND] = {"command", IN},
+    [CEXEC_INSERT] = {"insert", OUT},
+    [CEXEC_NULL] = {"null", ALL},
+    [CEXEC_SEARCH] = {"search", IN},
+    [CEXEC_TTY] = {"tty", ALL},
+};
+
 UNITTEST {
     CHECK_BSEARCH_ARRAY(exec_map, name);
+    CHECK_BSEARCH_ARRAY(cmdline_exec_map, name);
 }
 
 ExecAction lookup_exec_action(const char *name, int fd)
@@ -66,6 +81,13 @@ ExecAction lookup_exec_action(const char *name, int fd)
     BUG_ON(fd < 0 || fd > 2);
     ssize_t i = BSEARCH_IDX(name, exec_map, vstrcmp);
     return (i >= 0 && (exec_map[i].flags & 1u << fd)) ? i : EXEC_INVALID;
+}
+
+CmdlineExecAction lookup_cmdline_exec_action(const char *name, int fd)
+{
+    BUG_ON(fd < 0 || fd > 2);
+    ssize_t i = BSEARCH_IDX(name, cmdline_exec_map, vstrcmp);
+    return (i >= 0 && (cmdline_exec_map[i].flags & 1u << fd)) ? i : CEXEC_INVALID;
 }
 
 void collect_exec_actions(PointerArray *a, StringView prefix, int fd)
@@ -460,6 +482,124 @@ ssize_t handle_exec (
     size_t output_len = output->len;
     string_free(output);
     return output_len;
+}
+
+static SpawnAction spawn_action_from_cmdline_exec_action(CmdlineExecAction action)
+{
+    BUG_ON(action == CEXEC_INVALID);
+    if (action == CEXEC_NULL) {
+        return SPAWN_NULL;
+    } else if (action == CEXEC_TTY) {
+        return SPAWN_TTY;
+    } else {
+        return SPAWN_PIPE;
+    }
+}
+
+ssize_t handle_cmdline_exec (
+    EditorState *e,
+    const char **argv,
+    CmdlineExecAction actions[3],
+    ExecFlags exec_flags
+) {
+    CommandLine *c = &e->cmdline;
+    String input = string_new(0);
+    bool quiet = (exec_flags & EXECFLAG_QUIET);
+
+    SpawnContext ctx = {
+        .argv = argv,
+        .outputs = {string_new(0), string_new(0)},
+        .ebuf = &e->err,
+        .lines = 0,
+        .columns = 0,
+        .quiet = quiet,
+        .actions = {
+            [STDIN_FILENO] = spawn_action_from_cmdline_exec_action(actions[0]),
+            [STDOUT_FILENO] = spawn_action_from_cmdline_exec_action(actions[1]),
+            [STDERR_FILENO] = spawn_action_from_cmdline_exec_action(actions[2]),
+        },
+    };
+
+    switch (actions[STDIN_FILENO]) {
+    case CEXEC_BUFFER:
+        string_append_string(&input, &c->buf);
+        break;
+    case CEXEC_COMMAND:
+        input = history_dump(&e->command_history);
+        break;
+    case CEXEC_SEARCH:
+        input = history_dump(&e->search_history);
+        break;
+    case CEXEC_NULL:
+    case CEXEC_TTY:
+        break;
+    case CEXEC_ARGS:
+    case CEXEC_INSERT:
+    case CEXEC_INVALID:
+    default:
+        BUG("unhandled action");
+        return -1;
+    }
+
+    ctx.input = strview_from_string(&input);
+    yield_terminal(e, quiet);
+    int err = spawn(&ctx);
+    bool prompt = (err >= 0) && (exec_flags & EXECFLAG_PROMPT);
+    resume_terminal(e, quiet, prompt);
+    string_free(&input);
+    ctx.input.length = 0;
+
+    if (err != 0) {
+        // The error message this produces won't actually be visible in
+        // command mode, but it also logs the message, which is useful.
+        show_spawn_error_msg(&e->err, strview_from_string(&ctx.outputs[1]), err);
+        clear_error(&e->err);
+        string_free(&ctx.outputs[0]);
+        string_free(&ctx.outputs[1]);
+        return -1;
+    }
+
+    string_free(&ctx.outputs[1]);
+    String *output = &ctx.outputs[0];
+
+    if (exec_flags & EXECFLAG_STRIP_NL) {
+        string_remove_trailing_lf_or_crlf(output);
+    }
+
+    ssize_t inserted_len = 0;
+    switch (actions[STDOUT_FILENO]) {
+    case CEXEC_ARGS: {
+        String args = string_new(output->len + 32);
+        for (size_t pos = 0, len = output->len; pos < len; ) {
+            StringView line = buf_slice_next_line(output->buffer, &pos, len);
+            string_append_byte(&args, ' ');
+            string_append_escaped_arg_sv(&args, line, true);
+        }
+        string_insert_string(&c->buf, c->pos, &args);
+        inserted_len = args.len;
+        string_free(&args);
+        break;
+    }
+    case CEXEC_BUFFER:
+        cmdline_clear(c);
+        // Fallthrough
+    case CEXEC_INSERT:
+        string_insert_string(&c->buf, c->pos, output);
+        inserted_len = output->len;
+        break;
+    case CEXEC_NULL:
+    case CEXEC_TTY:
+        break;
+    case CEXEC_COMMAND:
+    case CEXEC_SEARCH:
+    case CEXEC_INVALID:
+    default:
+        BUG("unhandled action");
+        return -1;
+    }
+
+    string_free(output);
+    return inserted_len;
 }
 
 void yield_terminal(EditorState *e, bool quiet)

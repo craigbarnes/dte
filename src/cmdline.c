@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include "cmdline.h"
 #include "command/args.h"
 #include "command/macro.h"
@@ -7,6 +8,7 @@
 #include "completion.h"
 #include "copy.h"
 #include "editor.h"
+#include "exec.h"
 #include "history.h"
 #include "options.h"
 #include "regexp.h"
@@ -376,6 +378,47 @@ static bool cmd_direction(EditorState *e, const CommandArgs *a)
     return true;
 }
 
+static bool cmd_exec(EditorState *e, const CommandArgs *a)
+{
+    CmdlineExecAction actions[3] = {CEXEC_TTY, CEXEC_TTY, CEXEC_TTY};
+    ExecFlags exec_flags = 0;
+    bool move_after_insertion = true;
+
+    for (size_t i = 0, n = a->nr_flags, argidx = 0, fd; i < n; i++) {
+        switch (a->flags[i]) {
+            case 'e': fd = STDERR_FILENO; break;
+            case 'i': fd = STDIN_FILENO; break;
+            case 'o': fd = STDOUT_FILENO; break;
+            case 'M': move_after_insertion = false; continue;
+            case 'p': exec_flags |= EXECFLAG_PROMPT; continue;
+            case 's': exec_flags |= EXECFLAG_QUIET; continue;
+            case 't': exec_flags &= ~EXECFLAG_QUIET; continue;
+            case 'n': exec_flags |= EXECFLAG_STRIP_NL; continue;
+            default: BUG("unexpected flag"); return false;
+        }
+        const char *action_name = a->args[argidx++];
+        CmdlineExecAction action = lookup_cmdline_exec_action(action_name, fd);
+        if (unlikely(action == CEXEC_INVALID)) {
+            LOG_INFO("exec: invalid action for -%c: '%s'", a->flags[i], action_name);
+            return false;
+        }
+        actions[fd] = action;
+    }
+
+    if ((e->flags & EFLAG_HEADLESS) && !(exec_flags & EXECFLAG_QUIET)) {
+        exec_flags |= EXECFLAG_QUIET;
+    }
+
+    const char **argv = (const char **)a->args + a->nr_flag_args;
+    ssize_t outlen = handle_cmdline_exec(e, argv, actions, exec_flags);
+    if (outlen < 0) {
+        return false;
+    }
+
+    e->cmdline.pos += move_after_insertion ? outlen : 0;
+    return outlen == 0 || cmdline_soft_reset(&e->cmdline);
+}
+
 static bool cmd_command_mode_accept(EditorState *e, const CommandArgs *a)
 {
     CommandLine *c = &e->cmdline;
@@ -456,6 +499,7 @@ static const Command common_cmds[] = {
     {"erase", "", NA, 0, 0, cmd_erase},
     {"erase-bol", "", NA, 0, 0, cmd_erase_bol},
     {"erase-word", "s", NA, 0, 0, cmd_erase_word}, // Ignored flag: s
+    {"exec", "Me=i=no=pst", NFAA, 1, -1, cmd_exec},
     {"insert", "km", NA, 1, 1, cmd_insert}, // Ignored flag: k
     {"left", "", NA, 0, 0, cmd_left},
     {"paste", "acmn", NA, 0, 0, cmd_paste}, // Ignored flags: a, c

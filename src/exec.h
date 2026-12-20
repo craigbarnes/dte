@@ -33,6 +33,19 @@ typedef enum {
     EXEC_WORD,
 } ExecAction;
 
+// NOLINTNEXTLINE(readability-enum-initial-value,cert-int09-c)
+typedef enum {
+    CEXEC_INVALID = -1,
+    // Note: items below here need to be kept sorted (for cmdline_exec_map[])
+    CEXEC_ARGS = 0,
+    CEXEC_BUFFER,
+    CEXEC_COMMAND,
+    CEXEC_INSERT,
+    CEXEC_NULL,
+    CEXEC_SEARCH,
+    CEXEC_TTY,
+} CmdlineExecAction;
+
 typedef enum {
     EXECFLAG_QUIET = 1u << 0, // Interpret SPAWN_TTY as SPAWN_NULL and don't yield terminal to child
     EXECFLAG_PROMPT = 1u << 1, // Show "press any key to continue" prompt
@@ -49,7 +62,15 @@ ssize_t handle_exec (
     ExecFlags flags
 ) NONNULL_ARGS;
 
+ssize_t handle_cmdline_exec (
+    struct EditorState *e,
+    const char **argv,
+    CmdlineExecAction actions[3],
+    ExecFlags flags
+) NONNULL_ARGS;
+
 ExecAction lookup_exec_action(const char *name, int fd) NONNULL_ARGS;
+CmdlineExecAction lookup_cmdline_exec_action(const char *name, int fd) NONNULL_ARGS;
 void yield_terminal(struct EditorState *e, bool quiet) NONNULL_ARGS;
 void resume_terminal(struct EditorState *e, bool quiet, bool prompt) NONNULL_ARGS;
 void collect_exec_actions(PointerArray *a, StringView prefix, int fd) NONNULL_ARGS;

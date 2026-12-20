@@ -198,6 +198,9 @@ bind -cs M-escape cancel
 bind -cs backspace erase
 bind -c tab complete-next
 bind -c S-tab complete-prev
+bind -c C-o 'exec -o args fzf -m'
+bind -c C-r 'exec -n -i command -o buffer fzf --reverse --tac'
+bind -s C-r 'exec -n -i search -o buffer fzf --reverse --tac'
 bind -s M-enter 'accept -e'
 bind -s M-c 'toggle case-sensitive-search'
 bind -s M-r direction
