@@ -1,3 +1,4 @@
+#include <limits.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -269,13 +270,11 @@ static size_t msgs_idx_from_exec_action(ExecAction action)
 static SpawnAction spawn_action_from_exec_action(ExecAction action)
 {
     BUG_ON(action == EXEC_INVALID);
-    if (action == EXEC_NULL) {
-        return SPAWN_NULL;
-    } else if (action == EXEC_TTY) {
-        return SPAWN_TTY;
-    } else {
-        return SPAWN_PIPE;
-    }
+    return
+        (action == EXEC_NULL) ? SPAWN_NULL
+        : (action == EXEC_TTY) ? SPAWN_TTY
+        : SPAWN_PIPE
+    ;
 }
 
 // NOLINTNEXTLINE(readability-function-size)
@@ -427,15 +426,16 @@ ssize_t handle_exec (
         mark_all_lines_changed(view->buffer);
     }
 
+    StringView output_sv = strview_from_string(output);
     ExecAction out_action = actions[STDOUT_FILENO];
     switch (out_action) {
     case EXEC_BUFFER:
         if (view->selection) {
-            insert_to_selection(view, strview_from_string(output), &info);
+            insert_to_selection(view, output_sv, &info);
         } else {
             // Replace any unselected text used as input, e.g. for `-i line`
             size_t del_count = input_from_buffer_length;
-            buffer_replace_bytes(view, del_count, strview_from_string(output));
+            buffer_replace_bytes(view, del_count, output_sv);
         }
         break;
     case EXEC_ECHO:
@@ -449,7 +449,7 @@ ssize_t handle_exec (
     case EXEC_MSG_A:
     case EXEC_MSG_B:
     case EXEC_MSG_C:
-        parse_and_activate_message(e, strview_from_string(output), out_action);
+        parse_and_activate_message(e, output_sv, out_action);
         break;
     case EXEC_OPEN:
         open_files_from_string(e, output);
@@ -458,10 +458,10 @@ ssize_t handle_exec (
     case EXEC_TAG_A:
     case EXEC_TAG_B:
     case EXEC_TAG_C:
-        parse_and_activate_tags(e, strview_from_string(output), out_action);
+        parse_and_activate_tags(e, output_sv, out_action);
         break;
     case EXEC_EVAL:
-        exec_normal_config(e, strview_from_string(output));
+        exec_normal_config(e, output_sv);
         break;
     case EXEC_NULL:
     case EXEC_TTY:
@@ -481,19 +481,17 @@ ssize_t handle_exec (
 
     size_t output_len = output->len;
     string_free(output);
-    return output_len;
+    return MIN(output_len, (size_t)SSIZE_MAX);
 }
 
 static SpawnAction spawn_action_from_cmdline_exec_action(CmdlineExecAction action)
 {
     BUG_ON(action == CEXEC_INVALID);
-    if (action == CEXEC_NULL) {
-        return SPAWN_NULL;
-    } else if (action == CEXEC_TTY) {
-        return SPAWN_TTY;
-    } else {
-        return SPAWN_PIPE;
-    }
+    return
+        (action == CEXEC_NULL) ? SPAWN_NULL
+        : (action == CEXEC_TTY) ? SPAWN_TTY
+        : SPAWN_PIPE
+    ;
 }
 
 ssize_t handle_cmdline_exec (
@@ -560,32 +558,22 @@ ssize_t handle_cmdline_exec (
     }
 
     string_free(&ctx.outputs[1]);
-    String *output = &ctx.outputs[0];
-
     if (exec_flags & EXECFLAG_STRIP_NL) {
-        string_remove_trailing_lf_or_crlf(output);
+        string_remove_trailing_lf_or_crlf(&ctx.outputs[0]);
     }
 
-    ssize_t inserted_len = 0;
+    StringView output = strview_from_string(&ctx.outputs[0]);
+    size_t inserted_len = 0;
+
     switch (actions[STDOUT_FILENO]) {
-    case CEXEC_ARGS: {
-        String args = string_new(output->len + 32);
-        for (size_t pos = 0, len = output->len; pos < len; ) {
-            StringView line = buf_slice_next_line(output->buffer, &pos, len);
-            string_append_byte(&args, ' ');
-            string_append_escaped_arg_sv(&args, line, true);
-        }
-        string_insert_string(&c->buf, c->pos, &args);
-        inserted_len = args.len;
-        string_free(&args);
+    case CEXEC_ARGS:
+        inserted_len = string_insert_escaped_args_nl(&c->buf, c->pos, output);
         break;
-    }
     case CEXEC_BUFFER:
         cmdline_clear(c);
         // Fallthrough
     case CEXEC_INSERT:
-        string_insert_string(&c->buf, c->pos, output);
-        inserted_len = output->len;
+        inserted_len = string_insert_strview(&c->buf, c->pos, output);
         break;
     case CEXEC_NULL:
     case CEXEC_TTY:
@@ -598,8 +586,8 @@ ssize_t handle_cmdline_exec (
         return -1;
     }
 
-    string_free(output);
-    return inserted_len;
+    string_free(&ctx.outputs[0]);
+    return MIN(inserted_len, (size_t)SSIZE_MAX);
 }
 
 void yield_terminal(EditorState *e, bool quiet)

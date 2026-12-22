@@ -80,6 +80,11 @@ static inline size_t string_insert_string(String *s1, size_t pos, const String *
     return string_insert_buf(s1, pos, s2->buffer, s2->len);
 }
 
+static inline size_t string_insert_strview(String *s, size_t pos, StringView sv)
+{
+    return string_insert_buf(s, pos, sv.data, sv.length);
+}
+
 static inline void string_replace_byte(String *s, char byte, char rep)
 {
     strn_replace_byte(s->buffer, s->len, byte, rep);

@@ -100,3 +100,21 @@ void string_append_escaped_arg_sv(String *s, StringView arg, bool escape_tilde)
     }
     s->len += n;
 }
+
+size_t string_insert_escaped_args_nl (
+    String *s,
+    size_t insertion_pos,
+    StringView lines
+) {
+    String args = string_new(lines.length + 32);
+    for (size_t iter_pos = 0; iter_pos < lines.length; ) {
+        StringView line = get_delim(lines, &iter_pos, '\n');
+        string_append_byte(&args, ' ');
+        string_append_escaped_arg_sv(&args, line, true);
+    }
+
+    size_t inserted_len = args.len;
+    string_insert_string(s, insertion_pos, &args);
+    string_free(&args);
+    return inserted_len;
+}
