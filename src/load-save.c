@@ -304,11 +304,13 @@ static bool write_buffer(const Buffer *buffer, const FileSaveContext *ctx, int f
     if (unlikely(ctx->write_bom)) {
         const EncodingType type = lookup_encoding(ctx->encoding);
         const ByteOrderMark *bom = get_bom_for_encoding(type);
-        if (bom->len && xwrite_all(fd, bom->bytes, bom->len) < 0) {
-            file_encoder_free(&enc);
-            return error_msg_errno(ebuf, "write");
+        if (likely(bom)) {
+            if (xwrite_all(fd, bom->bytes, bom->len) < 0) {
+                file_encoder_free(&enc);
+                return error_msg_errno(ebuf, "write");
+            }
+            size += bom->len;
         }
-        size += bom->len;
     }
 
     const Block *blk;

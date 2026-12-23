@@ -1827,7 +1827,7 @@ static bool cmd_save(EditorState *e, const CommandArgs *a)
             encoding = encoding_normalize(requested_encoding);
             if (encoding != buffer->encoding) {
                 // Encoding changed
-                bom = !!get_bom_for_encoding(lookup_encoding(encoding));
+                bom = encoding_type_has_bom(et);
             }
         } else {
             return encoding_error_msg(ebuf, requested_encoding, "to", errno);
@@ -1836,6 +1836,7 @@ static bool cmd_save(EditorState *e, const CommandArgs *a)
 
     char b_flag = cmdargs_pick_winning_flag(a, "bB");
     bom = b_flag ? (b_flag == 'b') : bom;
+    bom = bom && encoding_type_has_bom(lookup_encoding(encoding));
     char *absolute = buffer->abs_filename;
     bool force = has_flag(a, 'f');
     bool new_locked = false;
