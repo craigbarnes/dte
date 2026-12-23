@@ -228,14 +228,16 @@ static bool cmd_insert(EditorState *e, const CommandArgs *a)
     return true;
 }
 
-static bool do_history_prev(const History *hist, CommandLine *c, bool prefix_search)
+static bool do_history_prev(const History *hist, CommandLine *c, const CommandArgs *a)
 {
     if (!c->search_pos) {
         free(c->search_text);
         c->search_text = string_clone_cstring(&c->buf);
     }
 
+    bool prefix_search = !cmdargs_has_flag(a, 'S');
     StringView prefix = strview(prefix_search ? c->search_text : "");
+
     if (history_search_forward(hist, &c->search_pos, prefix)) {
         BUG_ON(!c->search_pos);
         set_text(c, strview(c->search_pos->text));
@@ -245,13 +247,15 @@ static bool do_history_prev(const History *hist, CommandLine *c, bool prefix_sea
     return true;
 }
 
-static bool do_history_next(const History *hist, CommandLine *c, bool prefix_search)
+static bool do_history_next(const History *hist, CommandLine *c, const CommandArgs *a)
 {
     if (!c->search_pos) {
         goto out;
     }
 
+    bool prefix_search = !cmdargs_has_flag(a, 'S');
     StringView prefix = strview(prefix_search ? c->search_text : "");
+
     if (history_search_backward(hist, &c->search_pos, prefix)) {
         BUG_ON(!c->search_pos);
         set_text(c, strview(c->search_pos->text));
@@ -267,30 +271,22 @@ out:
 
 static bool cmd_search_history_next(EditorState *e, const CommandArgs *a)
 {
-    BUG_ON(a->nr_args);
-    bool prefix_search = !cmdargs_has_flag(a, 'S');
-    return do_history_next(&e->search_history, &e->cmdline, prefix_search);
+    return do_history_next(&e->search_history, &e->cmdline, a);
 }
 
 static bool cmd_search_history_prev(EditorState *e, const CommandArgs *a)
 {
-    BUG_ON(a->nr_args);
-    bool prefix_search = !cmdargs_has_flag(a, 'S');
-    return do_history_prev(&e->search_history, &e->cmdline, prefix_search);
+    return do_history_prev(&e->search_history, &e->cmdline, a);
 }
 
 static bool cmd_command_history_next(EditorState *e, const CommandArgs *a)
 {
-    BUG_ON(a->nr_args);
-    bool prefix_search = !cmdargs_has_flag(a, 'S');
-    return do_history_next(&e->command_history, &e->cmdline, prefix_search);
+    return do_history_next(&e->command_history, &e->cmdline, a);
 }
 
 static bool cmd_command_history_prev(EditorState *e, const CommandArgs *a)
 {
-    BUG_ON(a->nr_args);
-    bool prefix_search = !cmdargs_has_flag(a, 'S');
-    return do_history_prev(&e->command_history, &e->cmdline, prefix_search);
+    return do_history_prev(&e->command_history, &e->cmdline, a);
 }
 
 static bool cmd_left(EditorState *e, const CommandArgs *a)
