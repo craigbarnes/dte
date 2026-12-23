@@ -142,6 +142,25 @@ static inline bool strview_has_char_at(StringView sv, size_t idx, char ch)
     return idx < sv.length && sv.data[idx] == ch;
 }
 
+static inline bool strview_has_sv_substr_at (
+    StringView sv,
+    size_t idx,
+    StringView substr
+) {
+    return
+        idx <= sv.length
+        && strview_has_sv_prefix(strview_suffix(sv, idx), substr)
+    ;
+}
+
+static inline bool strview_has_substr_at (
+    StringView sv,
+    size_t idx,
+    const char *substr
+) {
+    return strview_has_sv_substr_at(sv, idx, strview(substr));
+}
+
 static inline size_t strview_blank_prefix_length(StringView sv)
 {
     size_t i = 0;
@@ -158,6 +177,15 @@ static inline size_t strview_blank_suffix_length(StringView sv)
         n--;
     }
     return sv.length - n;
+}
+
+static inline size_t strview_char_prefix_length(StringView sv, char ch)
+{
+    size_t n = 0;
+    while (n < sv.length && sv.data[n] == ch) {
+        n++;
+    }
+    return n;
 }
 
 static inline size_t strview_char_suffix_length(StringView sv, char ch)

@@ -867,6 +867,14 @@ static void test_string_view(TestContext *ctx)
     EXPECT_FALSE(strview_has_char_at(sv, 1, 'x'));
     EXPECT_FALSE(strview_has_char_at(sv, sv.length, '\0'));
     EXPECT_FALSE(strview_has_char_at(sv, sv.length + 1, 'x'));
+    EXPECT_TRUE(strview_has_substr_at(sv, 0, "test"));
+    EXPECT_TRUE(strview_has_substr_at(sv, 3, "ting"));
+    EXPECT_FALSE(strview_has_substr_at(sv, 0, "tst"));
+    EXPECT_FALSE(strview_has_substr_at(sv, 4, "test"));
+    EXPECT_TRUE(strview_has_substr_at(sv, sv.length, ""));
+    EXPECT_FALSE(strview_has_substr_at(sv, sv.length + 1, ""));
+    EXPECT_TRUE(strview_has_sv_substr_at(sv, 3, strview("ting")));
+    EXPECT_FALSE(strview_has_sv_substr_at(sv, 3, strview("tingx")));
 
     sv = string_view(sv.data, sv.length);
     EXPECT_TRUE(strview_equal(sv, sv));
@@ -894,11 +902,15 @@ static void test_string_view(TestContext *ctx)
     sv = strview(NULL);
     EXPECT_NULL(strview_memrchr(sv, '.'));
     EXPECT_NULL(strview_memchr(sv, '.'));
+    EXPECT_TRUE(strview_has_substr_at(sv, 0, ""));
+    EXPECT_FALSE(strview_has_substr_at(sv, 0, "x"));
+    EXPECT_FALSE(strview_has_substr_at(sv, 1, ""));
     EXPECT_TRUE(strview_equal(sv, sv));
     EXPECT_TRUE(strview_equal_icase(sv, sv));
     EXPECT_FALSE(strview_contains_char_type(sv, ASCII_DIGIT));
     EXPECT_EQ(strview_blank_prefix_length(sv), 0);
     EXPECT_EQ(strview_blank_suffix_length(sv), 0);
+    EXPECT_EQ(strview_char_prefix_length(sv, '\0'), 0);
     EXPECT_EQ(strview_char_suffix_length(sv, '\0'), 0);
     EXPECT_TRUE(strview_isblank(sv));
     EXPECT_EQ(strview_trim_left(&sv), 0);
@@ -915,6 +927,12 @@ static void test_string_view(TestContext *ctx)
     EXPECT_EQ(strview_remove_suffix(&sv, 0), 0);
     EXPECT_NULL(sv.data);
     EXPECT_EQ(sv.length, 0);
+
+    sv = strview("aaabbb");
+    EXPECT_EQ(strview_char_prefix_length(sv, 'a'), 3);
+    EXPECT_EQ(strview_char_prefix_length(sv, 'b'), 0);
+    sv = strview("bbb");
+    EXPECT_EQ(strview_char_prefix_length(sv, 'b'), 3);
 
     sv = strview("prefix - suffix");
     EXPECT_PTREQ(strview_memchr(sv, '-'), strview_memrchr(sv, '-'));

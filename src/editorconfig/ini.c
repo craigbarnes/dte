@@ -20,7 +20,7 @@ bool ini_parse(IniParser *ctx)
     for (size_t pos = ctx->pos, len = ctx->input.length; pos < len; ) {
         StringView line = buf_slice_next_line(input, &pos, len);
         strview_trim_left(&line);
-        if (line.length < 2 || line.data[0] == '#' || line.data[0] == ';') {
+        if (line.length < 2 || strview_has_either_prefix(line, "#", ";")) {
             // Skip past comment/blank lines and lines that are too short
             // to be valid (shorter than "k=")
             continue;
