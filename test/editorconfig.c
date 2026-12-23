@@ -115,6 +115,10 @@ static void test_ec_pattern_match(TestContext *ctx)
 
     EXPECT_TRUE(ec_pattern_match(strview("*.[abc]def"), dir, "/dir/foo.bdef"));
 
+    // A ']' just past the end of the section doesn't close a bracket
+    EXPECT_TRUE(ec_pattern_match(string_view("[abc]", 4), dir, "/dir/[abc"));
+    EXPECT_FALSE(ec_pattern_match(string_view("[abc]", 4), dir, "/dir/a"));
+
     EXPECT_TRUE(ec_pattern_match(strview("x{{foo,},}"), dir, "/dir/x"));
     EXPECT_TRUE(ec_pattern_match(strview("x{{foo,},}"), dir, "/dir/xfoo"));
 

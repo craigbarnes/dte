@@ -47,6 +47,7 @@ static size_t handle_bracket_expression(const char *pat, size_t len, String *buf
 
     // Skip past opening bracket
     pat++;
+    len--;
 
     bool closed = false;
     size_t i = 0;
