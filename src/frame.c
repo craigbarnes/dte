@@ -29,52 +29,25 @@ static void sanity_check_frame(const Frame *frame)
     BUG_ON(has_window && frame != frame->window->frame);
 }
 
-static int get_min_w(const Frame *frame)
+static int get_min_dimension(const Frame *frame, bool height)
 {
     if (frame->window) {
-        return WINDOW_MIN_WIDTH;
+        return height ? WINDOW_MIN_HEIGHT : WINDOW_MIN_WIDTH;
     }
 
     void **subframes = frame->frames.ptrs;
     size_t count = frame->frames.count;
-    if (!frame->vertical) {
-        int w = count - 1; // Separators
-        for (size_t i = 0; i < count; i++) {
-            w += get_min_w(subframes[i]);
-        }
-        return w;
-    }
 
-    int max = 0;
+    // Sizes are summed if subframes are laid out along the measured
+    // dimension (plus separators, for widths), otherwise the max is used
+    bool stacked = (frame->vertical == height);
+    int total = (stacked && !height) ? count - 1 : 0;
     for (size_t i = 0; i < count; i++) {
-        int w = get_min_w(subframes[i]);
-        max = MAX(w, max);
-    }
-    return max;
-}
-
-static int get_min_h(const Frame *frame)
-{
-    if (frame->window) {
-        return WINDOW_MIN_HEIGHT;
+        int n = get_min_dimension(subframes[i], height);
+        total = stacked ? total + n : MAX(total, n);
     }
 
-    void **subframes = frame->frames.ptrs;
-    size_t count = frame->frames.count;
-    if (frame->vertical) {
-        int h = 0;
-        for (size_t i = 0; i < count; i++) {
-            h += get_min_h(subframes[i]);
-        }
-        return h;
-    }
-
-    int max = 0;
-    for (size_t i = 0; i < count; i++) {
-        int h = get_min_h(subframes[i]);
-        max = MAX(h, max);
-    }
-    return max;
+    return total;
 }
 
 // Get parent frame and assert non-NULL, for use in contexts where
@@ -89,7 +62,7 @@ static Frame *frame_must_get_parent(const Frame *frame)
 static int get_min(const Frame *frame)
 {
     const Frame *parent = frame_must_get_parent(frame);
-    return parent->vertical ? get_min_h(frame) : get_min_w(frame);
+    return get_min_dimension(frame, parent->vertical);
 }
 
 static int get_size(const Frame *frame)
@@ -320,8 +293,8 @@ static Frame *find_resizable(Frame *frame, ResizeDirection dir)
 
 void frame_set_size(Frame *frame, int w, int h)
 {
-    int min_w = get_min_w(frame);
-    int min_h = get_min_h(frame);
+    int min_w = get_min_dimension(frame, false);
+    int min_h = get_min_dimension(frame, true);
     w = MAX(w, min_w);
     h = MAX(h, min_h);
     frame->w = w;
