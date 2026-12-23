@@ -53,10 +53,11 @@ static void set_text(CommandLine *c, StringView text)
     c->pos = string_append_strview(&c->buf, text);
 }
 
-void cmdline_set_text(CommandLine *c, const char *text)
+bool cmdline_set_text(CommandLine *c, const char *text)
 {
     c->search_pos = NULL;
     set_text(c, strview(text));
+    return true;
 }
 
 // Reset command completion and history search state (after cursor

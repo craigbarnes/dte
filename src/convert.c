@@ -138,6 +138,25 @@ static size_t unix_to_dos(FileEncoder *enc, StringView text, size_t nr_newlines)
     return dest_pos;
 }
 
+// Report why conversion_supported_by_iconv() returned false (according to errno)
+bool encoding_error_msg (
+    ErrorBuffer *ebuf,
+    const char *encoding,
+    const char *to_or_from,
+    SystemErrno err
+) {
+    WARN_ON(err == 0);
+    if (err == EINVAL) {
+        return error_msg(ebuf, "Unsupported encoding '%s'", encoding);
+    }
+
+    return error_msg (
+        ebuf,
+        "iconv conversion %s '%s' failed: %s",
+        to_or_from, encoding, strerror(err)
+    );
+}
+
 #if ICONV_DISABLE == 1 // iconv not available; use basic, UTF-8 implementation:
 
 bool conversion_supported_by_iconv (

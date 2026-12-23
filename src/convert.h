@@ -4,6 +4,8 @@
 #include <stdbool.h>
 #include <sys/types.h>
 #include "buffer.h"
+#include "command/error.h"
+#include "util/errorcode.h"
 #include "util/macros.h"
 #include "util/string-view.h"
 
@@ -16,6 +18,7 @@ typedef struct {
 } FileEncoder;
 
 bool conversion_supported_by_iconv(const char *from, const char *to) NONNULL_ARGS WARN_UNUSED_RESULT;
+bool encoding_error_msg(ErrorBuffer *ebuf, const char *encoding, const char *to_or_from, SystemErrno err) NONNULL_ARG(2, 3);
 bool file_decoder_read(Buffer *buffer, StringView text, size_t *longest_line) NONNULL_ARGS WARN_UNUSED_RESULT;
 
 FileEncoder file_encoder(const char *encoding, bool crlf, int fd) NONNULL_ARGS WARN_UNUSED_RESULT;

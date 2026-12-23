@@ -123,6 +123,12 @@ static bool show_string (
     return true;
 }
 
+static bool fill_cmdline(EditorState *e, const char *text)
+{
+    push_input_mode(e, e->command_mode);
+    return cmdline_set_text(&e->cmdline, text);
+}
+
 static bool show_normal_alias(EditorState *e, const char *alias_name, bool cflag)
 {
     const char *cmd_str = find_alias(&e->aliases, alias_name);
@@ -137,9 +143,7 @@ static bool show_normal_alias(EditorState *e, const char *alias_name, bool cflag
         return info_msg(&e->err, "%s is aliased to: %s", alias_name, cmd_str);
     }
 
-    push_input_mode(e, e->command_mode);
-    cmdline_set_text(&e->cmdline, cmd_str);
-    return true;
+    return fill_cmdline(e, cmd_str);
 }
 
 static bool show_binding(EditorState *e, const char *keystr, bool cflag)
@@ -169,8 +173,7 @@ static bool show_binding(EditorState *e, const char *keystr, bool cflag)
     }
 
     push_input_mode(e, e->command_mode);
-    cmdline_set_text(&e->cmdline, b->cmd_str);
-    return true;
+    return cmdline_set_text(&e->cmdline, b->cmd_str);
 }
 
 static bool show_color(EditorState *e, const char *name, bool cflag)
@@ -212,9 +215,7 @@ static bool show_cursor(EditorState *e, const char *mode_str, bool cflag)
 
     char buf[64];
     xsnprintf(buf, sizeof buf, "cursor %s %s %s", mode_str, type, color);
-    push_input_mode(e, e->command_mode);
-    cmdline_set_text(&e->cmdline, buf);
-    return true;
+    return fill_cmdline(e, buf);
 }
 
 static bool show_env(EditorState *e, const char *name, bool cflag)
@@ -228,9 +229,7 @@ static bool show_env(EditorState *e, const char *name, bool cflag)
         return info_msg(&e->err, "$%s is set to: %s", name, value);
     }
 
-    push_input_mode(e, e->command_mode);
-    cmdline_set_text(&e->cmdline, value);
-    return true;
+    return fill_cmdline(e, value);
 }
 
 static String dump_env(EditorState* UNUSED_ARG(e))
@@ -353,9 +352,7 @@ static bool show_option(EditorState *e, const char *name, bool cflag)
         return info_msg(&e->err, "%s is set to: %s", name, value);
     }
 
-    push_input_mode(e, e->command_mode);
-    cmdline_set_text(&e->cmdline, value);
-    return true;
+    return fill_cmdline(e, value);
 }
 
 static void collect_all_options(EditorState* UNUSED_ARG(e), PointerArray *a, StringView prefix)
@@ -431,9 +428,7 @@ static bool show_wsplit(EditorState *e, const char *name, bool cflag)
         return info_msg(&e->err, "current window dimensions: %s", buf);
     }
 
-    push_input_mode(e, e->command_mode);
-    cmdline_set_text(&e->cmdline, buf);
-    return true;
+    return fill_cmdline(e, buf);
 }
 
 typedef struct {

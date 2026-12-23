@@ -369,10 +369,19 @@ static bool cmd_command(EditorState *e, const CommandArgs *a)
 {
     const char *text = a->args[0];
     push_input_mode(e, e->command_mode);
-    if (text) {
-        cmdline_set_text(&e->cmdline, text);
-    }
-    return true;
+    return !text || cmdline_set_text(&e->cmdline, text);
+}
+
+// Get the message list selected by [-ABC] flags
+static MessageList *msglist_for_abc_flags (
+    EditorState *e,
+    const CommandArgs *a,
+    size_t default_idx
+) {
+    char abc = cmdargs_pick_winning_flag(a, "ABC");
+    size_t idx = abc ? abc - 'A' : default_idx;
+    BUG_ON(idx >= ARRAYLEN(e->messages));
+    return &e->messages[idx];
 }
 
 static bool cmd_compile(EditorState *e, const CommandArgs *a)
@@ -394,9 +403,7 @@ static bool cmd_compile(EditorState *e, const CommandArgs *a)
         .quiet = quiet,
     };
 
-    char abc = cmdargs_pick_winning_flag(a, "ABC");
-    size_t idx = abc ? abc - 'A' : e->options.msg_compile;
-    MessageList *messages = &e->messages[idx];
+    MessageList *messages = msglist_for_abc_flags(e, a, e->options.msg_compile);
     clear_messages(messages);
 
     yield_terminal(e, quiet);
@@ -1114,8 +1121,7 @@ static bool cmd_msg(EditorState *e, const CommandArgs *a)
         );
     }
 
-    char abc = cmdargs_pick_winning_flag(a, "ABC");
-    MessageList *msgs = &e->messages[abc ? abc - 'A' : 0];
+    MessageList *msgs = msglist_for_abc_flags(e, a, 0);
     size_t n = msgs->array.count;
     if (n == 0) {
         return true;
@@ -1173,6 +1179,7 @@ static bool xglob(ErrorBuffer *ebuf, char **args, glob_t *globbuf)
     BUG_ON(!args);
     BUG_ON(!args[0]);
     int err = glob(*args, GLOB_NOCHECK, NULL, globbuf);
+
     while (err == 0 && *++args) {
         err = glob(*args, GLOB_NOCHECK | GLOB_APPEND, NULL, globbuf);
     }
@@ -1186,7 +1193,8 @@ static bool xglob(ErrorBuffer *ebuf, char **args, glob_t *globbuf)
 
     BUG_ON(err == GLOB_NOMATCH);
     globfree(globbuf);
-    return error_msg(ebuf, "glob: %s", (err == GLOB_NOSPACE) ? strerror(ENOMEM) : "failed");
+    const char *msg = (err == GLOB_NOSPACE) ? strerror(ENOMEM) : "failed";
+    return error_msg(ebuf, "glob: %s", msg);
 }
 
 static bool cmd_open(EditorState *e, const CommandArgs *a)
@@ -1215,15 +1223,7 @@ static bool cmd_open(EditorState *e, const CommandArgs *a)
         } else if (conversion_supported_by_iconv(requested_encoding, "UTF-8")) {
             encoding = encoding_normalize(requested_encoding);
         } else {
-            if (errno == EINVAL) {
-                return error_msg(ebuf, "Unsupported encoding '%s'", requested_encoding);
-            }
-            return error_msg (
-                ebuf,
-                "iconv conversion from '%s' failed: %s",
-                requested_encoding,
-                strerror(errno)
-            );
+            return encoding_error_msg(ebuf, requested_encoding, "from", errno);
         }
     }
 
@@ -1830,15 +1830,7 @@ static bool cmd_save(EditorState *e, const CommandArgs *a)
                 bom = !!get_bom_for_encoding(lookup_encoding(encoding));
             }
         } else {
-            if (errno == EINVAL) {
-                return error_msg(ebuf, "Unsupported encoding '%s'", requested_encoding);
-            }
-            return error_msg (
-                ebuf,
-                "iconv conversion to '%s' failed: %s",
-                requested_encoding,
-                strerror(errno)
-            );
+            return encoding_error_msg(ebuf, requested_encoding, "to", errno);
         }
     }
 
@@ -1867,8 +1859,7 @@ static bool cmd_save(EditorState *e, const CommandArgs *a)
                 return error_msg(ebuf, "No filename");
             }
             push_input_mode(e, e->command_mode);
-            cmdline_set_text(&e->cmdline, "save ");
-            return true;
+            return cmdline_set_text(&e->cmdline, "save ");
         }
         if (buffer->readonly && !force) {
             return error_msg(ebuf, "Use -f to force saving read-only file");
@@ -2322,9 +2313,7 @@ static bool cmd_tag(EditorState *e, const CommandArgs *a)
         }
     }
 
-    char abc = cmdargs_pick_winning_flag(a, "ABC");
-    size_t idx = abc ? abc - 'A' : e->options.msg_tag;
-    MessageList *msgs = &e->messages[idx];
+    MessageList *msgs = msglist_for_abc_flags(e, a, e->options.msg_tag);
     clear_messages(msgs);
 
     TagFile *tagfile = &e->tagfile;
