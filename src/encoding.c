@@ -38,11 +38,11 @@ static const EncodingAlias encoding_aliases[] = {
 };
 
 static const ByteOrderMark boms[] = {
-    [UTF8] = {{0xef, 0xbb, 0xbf}, 3},
-    [UTF16BE] = {{0xfe, 0xff}, 2},
-    [UTF16LE] = {{0xff, 0xfe}, 2},
-    [UTF32BE] = {{0x00, 0x00, 0xfe, 0xff}, 4},
-    [UTF32LE] = {{0xff, 0xfe, 0x00, 0x00}, 4},
+    [UTF8] = {STRN("\xEF\xBB\xBF")},
+    [UTF16BE] = {STRN("\xFE\xFF")},
+    [UTF16LE] = {STRN("\xFF\xFE")},
+    [UTF32BE] = {STRN("\x00\x00\xFE\xFF")},
+    [UTF32LE] = {STRN("\xFF\xFE\x00\x00")},
 };
 
 UNITTEST {
