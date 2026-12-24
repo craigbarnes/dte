@@ -315,12 +315,10 @@ void hl_fill_start_states (
     if (last >= s->count) {
         last = s->count - 1;
     }
-    while (1) {
-        while (idx <= last && state_is_valid(states[idx])) {
+    while (idx <= last) {
+        if (state_is_valid(states[idx])) {
             idx++;
-        }
-        if (idx > last) {
-            break;
+            continue;
         }
 
         // Go to line before first hole
@@ -336,7 +334,7 @@ void hl_fill_start_states (
 
     // Add new
     block_iter_move_down(bi, s->count - 1 - current_line);
-    while (s->count - 1 < line_nr) {
+    while (s->count <= line_nr) {
         StringView line = block_iter_get_line_with_nl(bi);
         highlight_line (
             syn,
