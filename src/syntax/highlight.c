@@ -86,13 +86,20 @@ static const TermStyle **highlight_line (
     const size_t len = line_sv.length;
     size_t i = 0;
     ssize_t sidx = -1;
+    State *dest = NULL;
 
     if (len > alloc) {
         alloc = next_multiple(len, 128);
         styles = xrenew(styles, alloc);
     }
 
-    top:
+    goto loop;
+
+matched:
+    sidx = -1;
+matched_keep_buffering:
+    state = dest;
+loop:
     if (i >= len) {
         BUG_ON(i > len);
         *ret = state;
@@ -104,7 +111,7 @@ static const TermStyle **highlight_line (
         const ConditionData *u = &cond->u;
         const ConditionType condtype = cond->type;
         const TermStyle *style = cond->a.emit_style;
-        State *dest = cond->a.destination;
+        dest = cond->a.destination;
         switch (condtype) {
         case COND_CHAR_BUFFER:
             if (!bitset_contains(u->bitset, line[i])) {
@@ -114,49 +121,41 @@ static const TermStyle **highlight_line (
                 sidx = i;
             }
             styles[i++] = style;
-            state = dest;
-            goto top;
+            goto matched_keep_buffering;
         case COND_BUFIS:
             if (sidx < 0 || !bufis(u, line + sidx, i - sidx)) {
                 break;
             }
             set_style_range(styles, style, sidx, i);
-            sidx = -1;
-            state = dest;
-            goto top;
+            goto matched;
         case COND_BUFIS_ICASE:
             if (sidx < 0 || !bufis_icase(u, line + sidx, i - sidx)) {
                 break;
             }
             set_style_range(styles, style, sidx, i);
-            sidx = -1;
-            state = dest;
-            goto top;
+            goto matched;
         case COND_CHAR:
             if (!bitset_contains(u->bitset, line[i])) {
                 break;
             }
             styles[i++] = style;
-            sidx = -1;
-            state = dest;
-            goto top;
+            goto matched;
         case COND_CHAR1:
             if (u->ch != line[i]) {
                 break;
             }
             styles[i++] = style;
-            sidx = -1;
-            state = dest;
-            goto top;
+            goto matched;
         case COND_INLIST:
         case COND_INLIST_BUFFER:
             if (sidx >= 0) {
                 StringView str = string_view(line + sidx, i - sidx);
                 if (hashset_get(&u->str_list->strings, str)) {
                     set_style_range(styles, style, sidx, i);
-                    sidx = (condtype == COND_INLIST) ? -1 : sidx;
-                    state = dest;
-                    goto top;
+                    if (condtype == COND_INLIST_BUFFER) {
+                        goto matched_keep_buffering;
+                    }
+                    goto matched;
                 }
             }
             break;
@@ -176,9 +175,7 @@ static const TermStyle **highlight_line (
                 break;
             }
             i += set_style_range(styles, style, i, end);
-            sidx = -1;
-            state = dest;
-            goto top;
+            goto matched;
             }
         case COND_STR_ICASE: {
             size_t slen = u->str.len;
@@ -187,9 +184,7 @@ static const TermStyle **highlight_line (
                 break;
             }
             i += set_style_range(styles, style, i, end);
-            sidx = -1;
-            state = dest;
-            goto top;
+            goto matched;
             }
         case COND_STR2:
             // Optimized COND_STR (length 2, case sensitive)
@@ -198,17 +193,13 @@ static const TermStyle **highlight_line (
             }
             styles[i++] = style;
             styles[i++] = style;
-            sidx = -1;
-            state = dest;
-            goto top;
+            goto matched;
         case COND_HEREDOCEND: {
             StringView hde = u->heredocend;
             size_t end = i + hde.length;
             if (len >= end && mem_equal(hde.data, line + i, hde.length)) {
                 i += set_style_range(styles, style, i, end);
-                sidx = -1;
-                state = dest;
-                goto top;
+                goto matched;
             }
             } break;
         default:
@@ -237,7 +228,7 @@ static const TermStyle **highlight_line (
         BUG("unhandled default action type");
     }
 
-    goto top;
+    goto loop;
 }
 
 static void resize_line_states(PointerArray *s, size_t count)
