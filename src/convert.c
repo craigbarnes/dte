@@ -103,7 +103,7 @@ static bool file_decoder_read_utf8(Buffer *buffer, StringView text, size_t *long
     return true;
 }
 
-static size_t unix_to_dos(FileEncoder *enc, StringView text, size_t nr_newlines)
+static StringView unix_to_dos(FileEncoder *enc, StringView text, size_t nr_newlines)
 {
     BUG_ON(text.length && !strview_has_suffix(text, "\n")); // See sanity_check_blocks()
     BUG_ON(nr_newlines > text.length);
@@ -135,7 +135,7 @@ static size_t unix_to_dos(FileEncoder *enc, StringView text, size_t nr_newlines)
 
     BUG_ON(seen_nl != nr_newlines);
     BUG_ON(dest_pos != new_len);
-    return dest_pos;
+    return string_view(enc->nbuf, dest_pos);
 }
 
 // Report why conversion_supported_by_iconv() returned false (according to errno)
@@ -184,17 +184,12 @@ void file_encoder_free(FileEncoder *enc)
     free(enc->nbuf);
 }
 
-ssize_t file_encoder_write (
-    FileEncoder *enc,
-    const char *buf,
-    size_t size,
-    size_t nr_newlines
-) {
+ssize_t file_encoder_write(FileEncoder *enc, StringView text, size_t nr_newlines)
+{
     if (unlikely(enc->crlf)) {
-        size = unix_to_dos(enc, string_view(buf, size), nr_newlines);
-        buf = enc->nbuf;
+        text = unix_to_dos(enc, text, nr_newlines);
     }
-    return xwrite_all(enc->fd, buf, size);
+    return xwrite_all(enc->fd, text.data, text.length);
 }
 
 size_t file_encoder_get_nr_errors(const FileEncoder* UNUSED_ARG(enc))
@@ -320,11 +315,11 @@ static int xiconv(CharsetConverter *c, const char **ib, size_t *ic)
     }
 }
 
-static size_t convert_incomplete(CharsetConverter *c, const char *input, size_t len)
+static size_t convert_incomplete(CharsetConverter *c, StringView input)
 {
     size_t ipos = 0;
-    while (c->tcount < sizeof(c->tbuf) && ipos < len) {
-        c->tbuf[c->tcount++] = input[ipos++];
+    while (c->tcount < sizeof(c->tbuf) && ipos < input.length) {
+        c->tbuf[c->tcount++] = input.data[ipos++];
         const char *ib = c->tbuf;
         size_t ic = c->tcount;
         int rc = xiconv(c, &ib, &ic);
@@ -355,7 +350,7 @@ static size_t convert_incomplete(CharsetConverter *c, const char *input, size_t 
     return ipos;
 }
 
-static void cconv_process(CharsetConverter *c, const char *input, size_t len)
+static void cconv_process(CharsetConverter *c, StringView input)
 {
     if (c->consumed > 0) {
         size_t fill = c->opos - c->consumed;
@@ -365,13 +360,11 @@ static void cconv_process(CharsetConverter *c, const char *input, size_t len)
     }
 
     if (c->tcount > 0) {
-        size_t ipos = convert_incomplete(c, input, len);
-        input += ipos;
-        len -= ipos;
+        strview_remove_prefix(&input, convert_incomplete(c, input));
     }
 
-    const char *ib = input;
-    for (size_t ic = len; ic > 0; ) {
+    const char *ib = input.data;
+    for (size_t ic = input.length; ic > 0; ) {
         int r = xiconv(c, &ib, &ic);
         if (r == EINVAL) {
             // Incomplete character at end of input buffer
@@ -453,27 +446,24 @@ static void cconv_flush(CharsetConverter *c)
     }
 }
 
-static char *cconv_consume_line(CharsetConverter *c, size_t *len)
+static StringView cconv_consume_line(CharsetConverter *c)
 {
     char *line = c->obuf + c->consumed;
     char *nl = memchr(line, '\n', c->opos - c->consumed);
     if (!nl) {
-        *len = 0;
-        return NULL;
+        return strview(NULL);
     }
 
     size_t n = nl - line + 1;
     c->consumed += n;
-    *len = n;
-    return line;
+    return string_view(line, n);
 }
 
-static char *cconv_consume_all(CharsetConverter *c, size_t *len)
+static StringView cconv_consume_all(CharsetConverter *c)
 {
-    char *buf = c->obuf + c->consumed;
-    *len = c->opos - c->consumed;
+    StringView rest = strview_from_slice(c->obuf, c->consumed, c->opos);
     c->consumed = c->opos;
-    return buf;
+    return rest;
 }
 
 static void cconv_free(CharsetConverter *c)
@@ -525,23 +515,18 @@ void file_encoder_free(FileEncoder *enc)
     free(enc->nbuf);
 }
 
-// NOTE: buf must contain whole characters!
-ssize_t file_encoder_write (
-    FileEncoder *enc,
-    const char *buf,
-    size_t size,
-    size_t nr_newlines
-) {
+// NOTE: text must contain whole characters!
+ssize_t file_encoder_write(FileEncoder *enc, StringView text, size_t nr_newlines)
+{
     if (unlikely(enc->crlf)) {
-        size = unix_to_dos(enc, string_view(buf, size), nr_newlines);
-        buf = enc->nbuf;
+        text = unix_to_dos(enc, text, nr_newlines);
     }
     if (unlikely(enc->cconv)) {
-        cconv_process(enc->cconv, buf, size);
+        cconv_process(enc->cconv, text);
         cconv_flush(enc->cconv);
-        buf = cconv_consume_all(enc->cconv, &size);
+        text = cconv_consume_all(enc->cconv);
     }
-    return xwrite_all(enc->fd, buf, size);
+    return xwrite_all(enc->fd, text.data, text.length);
 }
 
 size_t file_encoder_get_nr_errors(const FileEncoder *enc)
@@ -560,7 +545,7 @@ static bool fill(FileDecoder *dec)
     size_t max = 7 * 1024;
 
     size_t icount = MIN(text.length - dec->ipos, max);
-    cconv_process(dec->cconv, text.data + dec->ipos, icount);
+    cconv_process(dec->cconv, string_view(text.data + dec->ipos, icount));
     dec->ipos += icount;
     if (dec->ipos == text.length) {
         // Must be flushed after all input has been fed
@@ -571,26 +556,25 @@ static bool fill(FileDecoder *dec)
 
 static bool decode_and_read_line(FileDecoder *dec, StringView *linep)
 {
-    char *line;
-    size_t len;
+    StringView line;
     while (1) {
-        line = cconv_consume_line(dec->cconv, &len);
-        if (line || !fill(dec)) {
+        line = cconv_consume_line(dec->cconv);
+        if (line.data || !fill(dec)) {
             break;
         }
     }
 
-    if (line) {
+    if (line.data) {
         // Newline not wanted
-        len--;
+        line.length--;
     } else {
-        line = cconv_consume_all(dec->cconv, &len);
-        if (len == 0) {
+        line = cconv_consume_all(dec->cconv);
+        if (line.length == 0) {
             return false;
         }
     }
 
-    *linep = string_view(line, len);
+    *linep = line;
     return true;
 }
 
