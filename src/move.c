@@ -71,30 +71,32 @@ void move_to_preferred_x(View *view, long preferred_x)
 void move_cursor_left(View *view)
 {
     const LocalOptions *options = &view->buffer->options;
-    if (options->emulate_tab) {
-        size_t size = get_indent_level_bytes_left(options, &view->cursor);
-        if (size) {
-            block_iter_back_bytes(&view->cursor, size);
-            view_reset_preferred_x(view);
-            return;
-        }
+    BlockIter *cursor = &view->cursor;
+    bool etab = options->emulate_tab;
+    size_t size = etab ? get_indent_level_bytes_left(options, cursor) : 0;
+
+    if (size) {
+        block_iter_back_bytes(cursor, size);
+    } else {
+        block_iter_prev_column(cursor);
     }
-    block_iter_prev_column(&view->cursor);
+
     view_reset_preferred_x(view);
 }
 
 void move_cursor_right(View *view)
 {
     const LocalOptions *options = &view->buffer->options;
-    if (options->emulate_tab) {
-        size_t size = get_indent_level_bytes_right(options, &view->cursor);
-        if (size) {
-            block_iter_skip_bytes(&view->cursor, size);
-            view_reset_preferred_x(view);
-            return;
-        }
+    BlockIter *cursor = &view->cursor;
+    bool etab = options->emulate_tab;
+    size_t size = etab ? get_indent_level_bytes_right(options, cursor) : 0;
+
+    if (size) {
+        block_iter_skip_bytes(cursor, size);
+    } else {
+        block_iter_next_column(cursor);
     }
-    block_iter_next_column(&view->cursor);
+
     view_reset_preferred_x(view);
 }
 
