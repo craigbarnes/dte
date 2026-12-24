@@ -129,6 +129,20 @@ static void open_files_from_string(EditorState *e, const String *str)
     ptr_array_free_array(&filenames);
 }
 
+static MessageList *msglist_for_exec_msg(EditorState *e, ExecAction action)
+{
+    BUG_ON(action < EXEC_MSG || action > EXEC_MSG_C);
+    size_t idx = (action == EXEC_MSG) ? 0 : action - EXEC_MSG_A;
+    return &e->messages[idx];
+}
+
+static MessageList *msglist_for_exec_tag(EditorState *e, ExecAction action)
+{
+    BUG_ON(action < EXEC_TAG || action > EXEC_TAG_C);
+    size_t idx = (action == EXEC_TAG) ? e->options.msg_tag : action - EXEC_TAG_A;
+    return &e->messages[idx];
+}
+
 static void parse_and_activate_message(EditorState *e, StringView str, ExecAction action)
 {
     if (unlikely(str.length == 0)) {
@@ -136,9 +150,7 @@ static void parse_and_activate_message(EditorState *e, StringView str, ExecActio
         return;
     }
 
-    size_t msgs_idx = (action == EXEC_MSG) ? 0 : action - EXEC_MSG_A;
-    BUG_ON(msgs_idx >= ARRAYLEN(e->messages));
-    MessageList *msgs = &e->messages[msgs_idx];
+    MessageList *msgs = msglist_for_exec_msg(e, action);
     size_t count = msgs->array.count;
     size_t x;
 
@@ -169,9 +181,7 @@ static void parse_and_activate_tags(EditorState *e, StringView str, ExecAction a
     TagFile *tf = &e->tagfile;
     enum {NOT_LOADED, LOADED, FAILED} tf_status = NOT_LOADED;
 
-    size_t msgs_idx = (action == EXEC_TAG) ? e->options.msg_tag : action - EXEC_TAG_A;
-    BUG_ON(msgs_idx >= ARRAYLEN(e->messages));
-    MessageList *msgs = &e->messages[msgs_idx];
+    MessageList *msgs = msglist_for_exec_tag(e, action);
     clear_messages(msgs);
 
     for (size_t pos = 0; pos < str.length; ) {
@@ -261,12 +271,6 @@ static void show_spawn_error_msg(ErrorBuffer *ebuf, StringView errstr, int err)
     error_msg(ebuf, "Child received signal %d (%s)%s", sig, str ? str : "??", msg);
 }
 
-static size_t msgs_idx_from_exec_action(ExecAction action)
-{
-    BUG_ON(action < EXEC_MSG || action > EXEC_MSG_C);
-    return (action == EXEC_MSG) ? 0 : action - EXEC_MSG_A;
-}
-
 static SpawnAction spawn_action_from_exec_action(ExecAction action)
 {
     BUG_ON(action == EXEC_INVALID);
@@ -349,7 +353,7 @@ ssize_t handle_exec (
     case EXEC_MSG_A:
     case EXEC_MSG_B:
     case EXEC_MSG_C:
-        input = dump_messages(&e->messages[msgs_idx_from_exec_action(in_action)]);
+        input = dump_messages(msglist_for_exec_msg(e, in_action));
         break;
     case EXEC_COMMAND:
         input = history_dump(&e->command_history);
