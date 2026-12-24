@@ -189,20 +189,15 @@ WordBounds get_bounds_for_word_under_cursor(CurrentLineRef lr)
         ei = i;
     }
 
-    bool empty = (si == ei);
-    BUG_ON(si > ei);
-
-    return (WordBounds) {
-        .start = empty ? 0 : si,
-        .end = empty ? 0 : ei,
-    };
+    BUG_ON(si >= ei);
+    return (WordBounds){.start = si, .end = ei};
 }
 
 StringView view_get_word_under_cursor(const View *view)
 {
     CurrentLineRef lr = get_current_line_and_offset(view->cursor);
     WordBounds wb = get_bounds_for_word_under_cursor(lr);
-    return string_view(lr.line.data + wb.start, wb.end ? wb.end - wb.start : 0);
+    return string_view(lr.line.data + wb.start, wb.end - wb.start);
 }
 
 String dump_buffer(const View *view)
