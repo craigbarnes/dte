@@ -271,11 +271,24 @@ state mediatypes code
 
 state block code
     char " \t\n;" this
-    char -b a-zA-Z- property
-    char 0-9_- property-error
+    char -b a-zA-Z property
+    char -b -- - hyphen-property
+    char 0-9_ property-error
     char } start
     str "/*" .c-comment:this
     eat this
+
+state hyphen-property code
+    char -- - custom-property-start
+    noeat -b property
+
+state custom-property-start custom-property
+    recolor custom-property 2
+    noeat custom-property-name
+
+state custom-property-name custom-property
+    char a-zA-Z0-9_- this
+    noeat property-end
 
 state property code
     char -b a-zA-Z- this
@@ -351,7 +364,20 @@ state params code
     char ) values
     char ";" block
     char } start
+    char -- - maybe-custom-property
     eat this
+
+state maybe-custom-property code
+    char -- - custom-property-ref-start
+    noeat params
+
+state custom-property-ref-start custom-property-ref
+    recolor custom-property-ref 2
+    noeat custom-property-ref-name
+
+state custom-property-ref-name custom-property-ref
+    char a-zA-Z0-9_- this
+    noeat params
 
 state property-error error
     char a-zA-Z0-9_- this
@@ -603,7 +629,7 @@ list -i unit \
     dpcm dpi dppx x
 
 list -i func \
-    attr clip counter rect rgb
+    attr clip counter rect rgb var
 
 # at-rules that work as selectors
 list -i atkeyword @page @font-face
@@ -613,3 +639,5 @@ default type class id pseudoclass pseudoelement attribute
 default special expr
 default constant value color url
 default special atkeyword
+default text custom-property
+default variable custom-property-ref
