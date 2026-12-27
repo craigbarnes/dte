@@ -68,10 +68,6 @@ Features
   make the "stack" more of a circular buffer, so `EditorState::bookmarks`
   should probably just be made a fixed-size array.
 
-* Add an `exec` command to command/search mode; for use cases like e.g.
-  binding `C-r` to an [`fzf(1)`] history menu (and inserting output into the
-  command line)
-
 * Bind `tab` to auto-complete search history in `search` mode (similar to
   the existing `up`/`down` bindings)
 
@@ -122,8 +118,6 @@ Features
 
 * Add an option to allow configuring whether pastes from the terminal
   move the cursor after the inserted text (like `paste` vs `paste -m`)
-
-* Add a command flag to allow `macro play` to keep running after errors
 
 * Add a command flag to make `compile` interpret parsed filenames relative
   to a specified directory (e.g. `../`), perhaps by making use of `openat(3)`.
@@ -456,7 +450,6 @@ Testing/Debugging
 [`tags(5)`]: https://man.archlinux.org/man/tags.5.en
 [`nano(1)`]: https://man.archlinux.org/man/nano.1.en
 [`micro(1)`]: https://man.archlinux.org/man/micro.1.en
-[`fzf(1)`]: https://man.archlinux.org/man/fzf.1.en
 [`ed(1)`]: https://man7.org/linux/man-pages/man1/ed.1p.html#ASYNCHRONOUS_EVENTS
 [`ltrace(1)`]: https://man7.org/linux/man-pages/man1/ltrace.1.html
 [`posix_fallocate(3)`]: https://pubs.opengroup.org/onlinepubs/9799919799/functions/posix_fallocate.html
