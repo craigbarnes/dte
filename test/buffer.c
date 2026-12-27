@@ -165,12 +165,77 @@ static void test_buffer_insert_bytes(TestContext *ctx)
     window_close_current_view(e->window);
 }
 
+static String buffer_get_contents(const Buffer *buffer)
+{
+    String contents = string_new(buffer_count_bytes(buffer));
+    const Block *blk;
+    block_for_each(blk, &buffer->blocks) {
+        string_append_buf(&contents, blk->data, blk->size);
+    }
+
+    return contents;
+}
+
+static void test_split_and_insert(TestContext *ctx)
+{
+    enum {
+        LINE_LEN = 11,
+        NR_LINES = 40,
+        BASE_LEN = LINE_LEN * NR_LINES,
+        INS_LEN = 100,
+    };
+
+    char base[BASE_LEN];
+    char ins[INS_LEN];
+    char expected[BASE_LEN + INS_LEN];
+
+    for (size_t i = 0; i < NR_LINES; i++) {
+        for (size_t j = 0; j < LINE_LEN - 1; j++) {
+            base[(i * LINE_LEN) + j] = 'a' + (char)(i % 26);
+        }
+        base[(i * LINE_LEN) + LINE_LEN - 1] = '\n';
+    }
+
+    memset(ins, 'X', sizeof ins);
+    memcpy(expected, base, 5);
+    memset(expected + 5, 'X', INS_LEN);
+    memcpy(expected + 5 + INS_LEN, base + 5, BASE_LEN - 5);
+
+    EditorState *e = ctx->userdata;
+    View *view = window_open_empty_buffer(e->window);
+    const Buffer *buffer = view->buffer;
+    buffer_insert_bytes(view, string_view(base, sizeof base));
+
+    uintmax_t counts[2];
+    buffer_count_blocks_and_bytes(buffer, counts);
+    EXPECT_EQ(counts[0], 1);
+    EXPECT_EQ(counts[1], sizeof base);
+    EXPECT_EQ(buffer->nl, NR_LINES);
+
+    // Insert without a newline in the middle of a line, so the resulting
+    // line spans the prefix/insert/suffix regions split_and_insert() copies
+    block_iter_goto_offset(&view->cursor, 5);
+    buffer_insert_bytes(view, string_view(ins, sizeof ins));
+
+    buffer_count_blocks_and_bytes(buffer, counts);
+    EXPECT_TRUE(counts[0] > 1);
+    EXPECT_EQ(counts[1], sizeof expected);
+    EXPECT_EQ(buffer->nl, NR_LINES);
+
+    String contents = buffer_get_contents(buffer);
+    EXPECT_MEMEQ(contents.buffer, contents.len, expected, sizeof expected);
+    string_free(&contents);
+
+    window_close_current_view(e->window);
+}
+
 static const TestEntry tests[] = {
     TEST(test_find_buffer_by_id),
     TEST(test_buffer_mark_lines_changed),
     TEST(test_make_indent),
     TEST(test_get_indent_for_next_line),
     TEST(test_buffer_insert_bytes),
+    TEST(test_split_and_insert),
 };
 
 const TestGroup buffer_tests = TEST_GROUP(tests);

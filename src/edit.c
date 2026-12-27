@@ -77,6 +77,49 @@ static size_t insert_to_current(BlockIter *cursor, StringView text)
 }
 
 /*
+ * Determine the size of the next Block. It ends at the last newline
+ * within the first BLOCK_EDIT_SIZE bytes, or at the first newline
+ * beyond them if the first line extends past that point.
+ * The text is provided as three consecutive parts, searched in order.
+ */
+static size_t next_block_size(const StringView parts[static 3], size_t remaining)
+{
+    if (remaining <= BLOCK_EDIT_SIZE) {
+        return remaining;
+    }
+
+    size_t base = 0; // Offset of parts[i] within the concatenation
+    size_t size = 0; // End offset of the last newline found within BLOCK_EDIT_SIZE
+
+    for (size_t i = 0; i < 3; i++) {
+        StringView part = parts[i];
+        size_t fit = MIN(part.length, BLOCK_EDIT_SIZE - MIN(base, BLOCK_EDIT_SIZE));
+        ssize_t nl = strview_memrchr_idx(string_view(part.data, fit), '\n');
+        if (nl >= 0) {
+            size = base + nl + 1;
+        }
+
+        if (!size) {
+            // No newline is within the first BLOCK_EDIT_SIZE bytes.
+            // Search beyond this part's in-range portion for the first line's
+            // newline; if it's in a later part, the loop continues there.
+            nl = strview_memchr_idx(strview_suffix(part, fit), '\n');
+            if (nl >= 0) {
+                return base + fit + nl + 1;
+            }
+        }
+
+        base += part.length;
+        if (size && base >= BLOCK_EDIT_SIZE) {
+            break;
+        }
+    }
+
+    BUG_ON(!size);
+    return size;
+}
+
+/*
  * Combine current block and new data into smaller blocks:
  *
  * • Block _must_ contain whole lines
@@ -85,101 +128,30 @@ static size_t insert_to_current(BlockIter *cursor, StringView text)
  * • Size of any block can be larger than BLOCK_EDIT_SIZE only if there's
  *   a very long line
  */
-static size_t split_and_insert(BlockIter *cursor, StringView ins)
+static size_t split_and_insert(BlockIter *cursor, StringView insertion)
 {
     Block *blk = cursor->blk;
     ListHead *prev_node = blk->node.prev;
-    const char *buf1 = blk->data;
-    const char *buf2 = ins.data;
-    const char *buf3 = blk->data + cursor->offset;
-    size_t size1 = cursor->offset;
-    size_t size2 = ins.length;
-    size_t size3 = blk->size - size1;
-    size_t total = size1 + size2 + size3;
-    size_t start = 0; // Beginning of new block
-    size_t size = 0; // Size of new block
-    size_t pos = 0; // Current position
+    size_t offset = cursor->offset;
+
+    // Data not yet copied into a new block, in order
+    StringView parts[] = {
+        string_view(blk->data, offset),
+        insertion,
+        strview_from_slice(blk->data, offset, blk->size),
+    };
+
+    size_t remaining = blk->size + insertion.length;
     size_t nl_added = 0;
 
-    while (start < total) {
-        // Size of new block if next line would be added
-        size_t new_size = 0;
-        size_t copied = 0;
-
-        if (pos < size1) {
-            const char *nl = memchr(buf1 + pos, '\n', size1 - pos);
-            if (nl) {
-                new_size = nl - buf1 + 1 - start;
-            }
-        }
-
-        if (!new_size && pos < size1 + size2) {
-            size_t offset = 0;
-            if (pos > size1) {
-                offset = pos - size1;
-            }
-
-            const char *nl = memchr(buf2 + offset, '\n', size2 - offset);
-            if (nl) {
-                new_size = size1 + nl - buf2 + 1 - start;
-            }
-        }
-
-        if (!new_size && pos < total) {
-            size_t offset = 0;
-            if (pos > size1 + size2) {
-                offset = pos - size1 - size2;
-            }
-
-            const char *nl = memchr(buf3 + offset, '\n', size3 - offset);
-            if (nl) {
-                new_size = size1 + size2 + nl - buf3 + 1 - start;
-            } else {
-                new_size = total - start;
-            }
-        }
-
-        if (new_size <= BLOCK_EDIT_SIZE) {
-            // Fits
-            size = new_size;
-            pos = start + new_size;
-            if (pos < total) {
-                continue;
-            }
-        } else {
-            // Does not fit
-            if (!size) {
-                // One block containing one very long line
-                size = new_size;
-                pos = start + new_size;
-            }
-        }
-
-        BUG_ON(!size);
+    while (remaining) {
+        const size_t size = next_block_size(parts, remaining);
         Block *new = block_new(size);
-        if (start < size1) {
-            size_t avail = size1 - start;
-            size_t count = MIN(size, avail);
-            new->nl += copy_count_nl(new->data, buf1 + start, count);
-            copied += count;
-            start += count;
-        }
-        if (start >= size1 && start < size1 + size2) {
-            size_t offset = start - size1;
-            size_t avail = size2 - offset;
-            size_t count = MIN(size - copied, avail);
-            new->nl += copy_count_nl(new->data + copied, buf2 + offset, count);
-            copied += count;
-            start += count;
-        }
-        if (start >= size1 + size2) {
-            size_t offset = start - size1 - size2;
-            size_t avail = size3 - offset;
-            size_t count = size - copied;
-            BUG_ON(count > avail);
-            new->nl += copy_count_nl(new->data + copied, buf3 + offset, count);
-            copied += count;
-            start += count;
+        size_t copied = 0;
+        for (size_t i = 0; i < ARRAYLEN(parts); i++) {
+            size_t count = MIN(size - copied, parts[i].length);
+            new->nl += copy_count_nl(new->data + copied, parts[i].data, count);
+            copied += strview_remove_prefix(&parts[i], count);
         }
 
         new->size = size;
@@ -187,7 +159,7 @@ static size_t split_and_insert(BlockIter *cursor, StringView ins)
         list_insert_before(&new->node, &blk->node);
 
         nl_added += new->nl;
-        size = 0;
+        remaining -= size;
     }
 
     cursor->blk = BLOCK(prev_node->next);

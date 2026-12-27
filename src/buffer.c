@@ -431,8 +431,20 @@ void buffer_count_blocks_and_bytes(const Buffer *buffer, uintmax_t counts[static
         blocks += 1;
         bytes += blk->size;
     }
+
     counts[0] = blocks;
     counts[1] = bytes;
+}
+
+size_t buffer_count_bytes(const Buffer *buffer)
+{
+    size_t bytes = 0;
+    const Block *blk;
+    block_for_each(blk, &buffer->blocks) {
+        bytes += blk->size;
+    }
+
+    return bytes;
 }
 
 bool buffer_filetype_is_none(const Buffer *buffer)

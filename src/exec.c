@@ -324,10 +324,7 @@ ssize_t handle_exec (
     case EXEC_BUFFER:
         input_from_buffer = true;
         if (!view->selection) {
-            const Block *blk;
-            block_for_each(blk, &view->buffer->blocks) {
-                input_from_buffer_length += blk->size;
-            }
+            input_from_buffer_length = buffer_count_bytes(view->buffer);
             move_bof(view);
         }
         break;
