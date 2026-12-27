@@ -1,6 +1,6 @@
 #main-grid > main {
     grid-area: content;
-    color: #222;
+    color: var(--text);
 }
 
 #main-grid > main img {
@@ -13,7 +13,7 @@
     flex-direction: column;
     justify-content: space-between;
     margin-bottom: 1em;
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid var(--border-header);
     padding: 0.5em 0 1em 0;
     transition: padding 300ms;
     user-select: none;
@@ -21,7 +21,7 @@
 
 #main-grid > footer {
     grid-area: footer;
-    color: #eee;
+    color: var(--text-footer);
     font-size: small;
     text-align: right;
 }
@@ -40,7 +40,7 @@
 
 #toc {
     grid-area: toc;
-    border-bottom: 2px dashed #ccc;
+    border-bottom: 2px dashed var(--border);
     margin-bottom: 1.5em;
     padding-bottom: 1.8em;
     transition: font-size 100ms ease-out;

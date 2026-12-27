@@ -1,24 +1,142 @@
+:root {
+    color-scheme: light;
+
+    --bg: #fff;
+    --bg-subtle: #f8f8f8;
+    --text: #222;
+    --text-muted: #777;
+    --text-footer: #eee;
+
+    --border: #ccc;
+    --border-subtle: #eee;
+    --border-header: #ddd;
+    --border-code: #eaeaea;
+
+    --link: #0E68C1;
+    --link-hover: darkblue;
+    --link-active: darkblue;
+
+    --nav-link: #082f4d;
+    --nav-link-hover: darkblue;
+    --nav-gradient-start: #bbb;
+    --nav-gradient-end: #eee;
+    --nav-border: #d4d4d4;
+    --nav-sheen: rgba(255, 255, 255, 0.38);
+    --nav-highlight: rgba(255, 255, 255, 0.70);
+    --nav-shade: rgba(0, 0, 0, 0.10);
+    --nav-shadow: rgba(0, 0, 0, 0.16);
+    --nav-text-shadow: rgba(255, 255, 255, 0.35);
+
+    --quote-border: #ddd;
+
+    --kbd-bg: #fafbfc;
+    --kbd-text: #444d56;
+    --kbd-border: #c6cbd1;
+    --kbd-border-bottom: #959da5;
+
+    --syntax-text: black;
+    --syntax-string: goldenrod;
+    --syntax-comment: gray;
+    --syntax-number: blue;
+    --syntax-float: purple;
+    --syntax-type: purple;
+    --syntax-alert: green;
+    --syntax-error: red;
+
+    --alert-note: #63a6e9;
+    --alert-tip: #52b87a;
+    --alert-important: #9475db;
+    --alert-caution: #d99530;
+    --alert-warning: #f6806d;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+
+        --bg: #0d1117;
+        --bg-subtle: #161b22;
+        --text: #c9d1d9;
+        --text-muted: #8b949e;
+        --text-footer: #8b949e;
+
+        --border: #30363d;
+        --border-subtle: #21262d;
+        --border-header: #30363d;
+        --border-code: #30363d;
+
+        --link: #58a6ff;
+        --link-hover: #79c0ff;
+        --link-active: #79c0ff;
+
+        --nav-link: #58a6ff;
+        --nav-link-hover: #79c0ff;
+        --nav-gradient-start: #161b22;
+        --nav-gradient-end: #21262d;
+        --nav-border: #292e34;
+        --nav-sheen: rgba(255, 255, 255, 0.04);
+        --nav-highlight: rgba(255, 255, 255, 0.06);
+        --nav-shade: rgba(0, 0, 0, 0.4);
+        --nav-shadow: rgba(0, 0, 0, 0.5);
+        --nav-text-shadow: rgba(0, 0, 0, 0.6);
+
+        --quote-border: #30363d;
+
+        --kbd-bg: #161b22;
+        --kbd-text: #c9d1d9;
+        --kbd-border: #30363d;
+        --kbd-border-bottom: #6e7681;
+
+        --syntax-text: #c9d1d9;
+        --syntax-string: #d29922;
+        --syntax-comment: #8b949e;
+        --syntax-number: #79c0ff;
+        --syntax-float: #d2a8ff;
+        --syntax-type: #d2a8ff;
+        --syntax-alert: #3fb950;
+        --syntax-error: #f85149;
+
+        --alert-note: #58a6ff;
+        --alert-tip: #3fb950;
+        --alert-important: #a371f7;
+        --alert-caution: #d29922;
+        --alert-warning: #f85149;
+    }
+}
+
 html, body {
     font: 16px/1.6 Helvetica, arial, sans-serif;
 }
 
 body {
     margin: 1em;
+    background-color: var(--bg);
+    color: var(--text);
 }
 
 #top-nav a {
     margin-left: 0.5em;
     margin-bottom: 0.5em;
     padding: 5px 10px;
-    border: 1px solid #eee;
+    border: 1px solid var(--nav-border);
     border-radius: 8px;
-    background: linear-gradient(0, #eaeaea, #fff);
-    box-shadow: 0 0 1px 1px rgba(255,255,255,0.8) inset, 0 1px 0 #ccc;
-    text-shadow: 0 1px 0 rgba(255,255,255,.8);
+    color: var(--nav-link);
+    background:
+        linear-gradient(180deg, var(--nav-sheen) 0%, rgba(255,255,255,0) 55%),
+        linear-gradient(0, var(--nav-gradient-start), var(--nav-gradient-end));
+    box-shadow:
+        inset 0 1px 0 var(--nav-highlight),
+        inset 0 -1px 0 var(--nav-shade),
+        0 1px 2px var(--nav-shadow);
+    text-shadow: 0 1px 0 var(--nav-text-shadow);
     cursor: pointer;
     text-decoration: none;
     white-space: nowrap;
     background-clip: padding-box;
+}
+
+#top-nav a:hover {
+    color: var(--nav-link-hover);
 }
 
 #top-nav a:active {
@@ -31,13 +149,13 @@ body {
 }
 
 a {
-    color: #0E68C1;
+    color: var(--link);
     text-decoration: none;
     transition: color 250ms ease-out;
 }
 
 a:hover {
-    color: darkblue;
+    color: var(--link-hover);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -47,7 +165,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 h1 {font-size: 2.25em;}
-h2 {font-size: 1.75em; border-bottom: 1px solid #eee;}
+h2 {font-size: 1.75em; border-bottom: 1px solid var(--border-subtle);}
 h3 {font-size: 1.5em; font-weight: normal;}
 h4 {font-size: 1.25em;}
 h5 {font-size: 1em;}
@@ -78,7 +196,7 @@ li {
 hr {
     margin: 1.75em 0 0.8em 0;
     border: none;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 1px solid var(--border);
 }
 
 h1 p, h2 p, h3 p, h4 p, h5 p, h6 p {
@@ -94,9 +212,9 @@ ul, ol {
 }
 
 blockquote {
-    border-left: 4px solid #dddddd;
+    border-left: 4px solid var(--quote-border);
     padding: 0 15px;
-    color: #777777;
+    color: var(--text-muted);
 }
 
 table {
@@ -106,18 +224,18 @@ table {
 }
 
 table tr {
-    border-top: 1px solid #cccccc;
-    background-color: white;
+    border-top: 1px solid var(--border);
+    background-color: var(--bg);
     margin: 0;
     padding: 0;
 }
 
 table tr:nth-child(2n) {
-    background-color: #f8f8f8;
+    background-color: var(--bg-subtle);
 }
 
 table tr th, table tr td {
-    border: 1px solid #ccc;
+    border: 1px solid var(--border);
     text-align: left;
     margin: 0;
     padding: 6px 13px !important;
@@ -130,8 +248,8 @@ table thead th {
 main code {
     margin: 0 2px;
     padding: 0 5px;
-    border: 1px solid #eaeaea;
-    background-color: #f8f8f8;
+    border: 1px solid var(--border-code);
+    background-color: var(--bg-subtle);
     border-radius: 3px;
     font-size: 0.95em;
 }
@@ -145,8 +263,8 @@ pre code {
 }
 
 pre {
-    background-color: #f8f8f8;
-    border: 1px solid #cccccc;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
     padding: 6px 10px;
     border-radius: 3px;
 }
@@ -169,25 +287,25 @@ kbd {
     padding: 1px 6px;
     margin: 0 2px;
     font-size: small;
-    background-color: #fafbfc;
-    color: #444d56;
-    border: solid 1px #c6cbd1;
-    border-bottom-color: #959da5;
-    box-shadow: inset 0 -1px 0 #959da5;
+    background-color: var(--kbd-bg);
+    color: var(--kbd-text);
+    border: solid 1px var(--kbd-border);
+    border-bottom-color: var(--kbd-border-bottom);
+    box-shadow: inset 0 -1px 0 var(--kbd-border-bottom);
     vertical-align: middle;
 }
 
-.sourceLine {color: black}
+.sourceLine {color: var(--syntax-text)}
 .sourceCode span.kw {font-weight: bold}
-.sourceCode span.st {color: goldenrod}
-.sourceCode span.co {color: gray}
-.sourceCode span.do {color: gray}
-.sourceCode span.dv {color: blue}
-.sourceCode span.bn {color: blue}
-.sourceCode span.fl {color: purple}
-.sourceCode span.dt {color: purple}
-.sourceCode span.al {color: green; font-weight: bold}
-.sourceCode span.er {color: red; font-weight: bold}
+.sourceCode span.st {color: var(--syntax-string)}
+.sourceCode span.co {color: var(--syntax-comment)}
+.sourceCode span.do {color: var(--syntax-comment)}
+.sourceCode span.dv {color: var(--syntax-number)}
+.sourceCode span.bn {color: var(--syntax-number)}
+.sourceCode span.fl {color: var(--syntax-float)}
+.sourceCode span.dt {color: var(--syntax-type)}
+.sourceCode span.al {color: var(--syntax-alert); font-weight: bold}
+.sourceCode span.er {color: var(--syntax-error); font-weight: bold}
 
 /*
 For Pandoc's "alerts" extension.
@@ -197,13 +315,13 @@ See also:
  • https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178775
  • https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts
 */
-div.note {border-left: 0.35em solid #63a6e9; padding-left: 0.5em}
-div.tip {border-left: 0.35em solid #52b87a; padding-left: 0.5em}
-div.important {border-left: 0.35em solid #9475db; padding-left: 0.5em}
-div.caution {border-left: 0.35em solid #d99530; padding-left: 0.5em}
-div.warning {border-left: 0.35em solid #f6806d; padding-left: 0.5em}
-div.note > .title {color: #63a6e9; font-weight: bold}
-div.tip > .title {color: #52b87a; font-weight: bold}
-div.important > .title {color: #9475db; font-weight: bold}
-div.caution > .title {color: #d99530; font-weight: bold}
-div.warning > .title {color: #f6806d; font-weight: bold}
+div.note {border-left: 0.35em solid var(--alert-note); padding-left: 0.5em}
+div.tip {border-left: 0.35em solid var(--alert-tip); padding-left: 0.5em}
+div.important {border-left: 0.35em solid var(--alert-important); padding-left: 0.5em}
+div.caution {border-left: 0.35em solid var(--alert-caution); padding-left: 0.5em}
+div.warning {border-left: 0.35em solid var(--alert-warning); padding-left: 0.5em}
+div.note > .title {color: var(--alert-note); font-weight: bold}
+div.tip > .title {color: var(--alert-tip); font-weight: bold}
+div.important > .title {color: var(--alert-important); font-weight: bold}
+div.caution > .title {color: var(--alert-caution); font-weight: bold}
+div.warning > .title {color: var(--alert-warning); font-weight: bold}

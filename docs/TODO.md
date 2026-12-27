@@ -233,11 +233,6 @@ Documentation
 * Cross-reference [`clear`] and [`delete-line`] commands (mention how
   they're similar and how they're different)
 
-* Provide dark color scheme for website
-  * Define existing light scheme with `:root {color-scheme: light; ...}`
-  * Replace all existing color values with `var(--xyz)`
-  * Define dark scheme via `@media (prefers-color-scheme: dark) {...}`
-
 * Make website sidebar inset (with nested flexbox) instead of occupying
   part of the `max-width` for the entire height of the main content
   (see also: https://stackoverflow.com/a/36879080)
