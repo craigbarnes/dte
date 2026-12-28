@@ -514,6 +514,16 @@ static bool cmd_cursor(EditorState *e, const CommandArgs *a)
 
 static bool cmd_cut(EditorState *e, const CommandArgs *a)
 {
+    static const FlagMapping map[] = {
+        {'b', TCOPY_CLIPBOARD},
+        {'p', TCOPY_PRIMARY},
+    };
+
+    Terminal *term = &e->terminal;
+    TermCopyFlags flags = cmdargs_convert_flags(a, map, ARRAYLEN(map));
+    bool internal = has_flag(a, 'i') || flags == 0;
+    bool osc52 = flags && (term->features & TFLAG_OSC52_COPY);
+
     BUG_ON(a->nr_args);
     View *view = e->view;
     long preferred_x = view_get_preferred_x(view);
@@ -536,8 +546,17 @@ static bool cmd_cut(EditorState *e, const CommandArgs *a)
     }
 
     String buf = block_iter_get_bytes(view->cursor, size);
-    char *cstr = string_steal_cstring(&buf);
-    record_copy(&e->clipboard, cstr, size, line_copy); // Takes ownership
+    if (osc52 && !term_osc52_copy(&term->obuf, strview_from_string(&buf), flags)) {
+        error_msg_errno(&e->err, "OSC 52 copy failed");
+    }
+
+    if (internal) {
+        char *cstr = string_steal_cstring(&buf);
+        record_copy(&e->clipboard, cstr, size, line_copy); // Takes ownership
+    } else {
+        string_free(&buf);
+    }
+
     buffer_delete_bytes(view, size);
 
     if (line_copy) {
@@ -2668,7 +2687,7 @@ static const Command cmds[] = {
     {"compile", "1ABCps", NFAA, 2, -1, cmd_compile},
     {"copy", "bikp", NA, 0, 1, cmd_copy},
     {"cursor", "", RC, 0, 3, cmd_cursor},
-    {"cut", "", NA, 0, 0, cmd_cut},
+    {"cut", "bip", NA, 0, 0, cmd_cut},
     {"def-mode", "Uu", RC, 1, 16, cmd_def_mode},
     {"delete", "", NA, 0, 0, cmd_delete},
     {"delete-eol", "n", NA, 0, 0, cmd_delete_eol},

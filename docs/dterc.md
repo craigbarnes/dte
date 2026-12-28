@@ -939,9 +939,22 @@ other input clears it.
 
 ## Editing Commands
 
-### **cut**
+### **cut** [**-bip**]
 
 Cut the current selection (if there is one) or the current line.
+
+`-b`
+:   Cut to system clipboard
+
+`-i`
+:   Cut to internal copy buffer (this is the default, if no **-bip**
+    flags are used)
+
+`-p`
+:   Cut to system "primary selection"
+
+See the [`copy`] command for more details about the **-b**, **-i**
+and **-p** flags.
 
 ### **copy** [**-bikp**] [_text_]
 

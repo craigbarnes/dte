@@ -136,9 +136,6 @@ Features
   right edge of the screen, when content is horizontally scrolled out of
   view (see also: [#88])
 
-* Allow the `cut` command to set the system clipboard, like e.g. `copy -b`
-  can (see also: [#183])
-
 * Allow the `filesize-limit` option to be specified as a percentage of
   total RAM (see also: [#203])
 
@@ -410,7 +407,6 @@ Testing/Debugging
 [#164]: https://gitlab.com/craigbarnes/dte/-/work_items/164
 [#179]: https://gitlab.com/craigbarnes/dte/-/work_items/179
 [#180]: https://gitlab.com/craigbarnes/dte/-/work_items/180
-[#183]: https://gitlab.com/craigbarnes/dte/-/work_items/183
 [#202]: https://gitlab.com/craigbarnes/dte/-/work_items/202
 [#203]: https://gitlab.com/craigbarnes/dte/-/work_items/203
 [#220]: https://gitlab.com/craigbarnes/dte/-/work_items/220

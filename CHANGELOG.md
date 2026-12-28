@@ -9,8 +9,11 @@ Unreleased
 
 **Additions:**
 
-* Added 48 new command flags/arguments:
+* Added 51 new command flags/arguments:
   * [`bookmark -v`][`bookmark`]
+  * [`cut -b`][`cut`]
+  * [`cut -i`][`cut`]
+  * [`cut -p`][`cut`]
   * [`delete-line -S`][`delete-line`]
   * [`left -l`][`left`]
   * [`right -l`][`right`]
@@ -837,6 +840,7 @@ builds are maintained on a "best effort" basis only.
 [`command`]: https://craigbarnes.gitlab.io/dte/dterc.html#command
 [`compile`]: https://craigbarnes.gitlab.io/dte/dterc.html#compile
 [`copy`]: https://craigbarnes.gitlab.io/dte/dterc.html#copy
+[`cut`]: https://craigbarnes.gitlab.io/dte/dterc.html#cut
 [`delete-line`]: https://craigbarnes.gitlab.io/dte/dterc.html#delete-line
 [`eof`]: https://craigbarnes.gitlab.io/dte/dterc.html#eof
 [`eol`]: https://craigbarnes.gitlab.io/dte/dterc.html#eol

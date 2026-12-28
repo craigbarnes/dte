@@ -136,7 +136,7 @@ Movement Commands:
 .P
 Editing Commands:
 .br
-   \fBcut\fR
+   \fBcut\fR [\fB\-bip\fR]
 .br
    \fBcopy\fR [\fB\-bikp\fR] [\fItext\fR]
 .br
@@ -1483,9 +1483,25 @@ instead of doing nothing
 .PP
 .RE
 .SS Editing Commands
-\fBcut\fR
+\fBcut\fR [\fB\-bip\fR]
 .RS
 Cut the current selection (if there is one) or the current line.
+.P
+.TP
+\fB\-b\fR
+Cut to system clipboard
+.PP
+.TP
+\fB\-i\fR
+Cut to internal copy buffer (this is the default, if no \fB\-bip\fR
+flags are used)
+.PP
+.TP
+\fB\-p\fR
+Cut to system "primary selection"
+.PP
+See the \fBcopy\fR command for more details about the \fB\-b\fR, \fB\-i\fR
+and \fB\-p\fR flags.
 .P
 .RE
 \fBcopy\fR [\fB\-bikp\fR] [\fItext\fR]
