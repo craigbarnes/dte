@@ -47,7 +47,6 @@
 #include "tag.h"
 #include "terminal/cursor.h"
 #include "terminal/mode.h"
-#include "terminal/osc52.h"
 #include "terminal/style.h"
 #include "terminal/terminal.h"
 #include "ui.h"
@@ -418,25 +417,8 @@ static bool cmd_compile(EditorState *e, const CommandArgs *a)
 
 static bool cmd_copy(EditorState *e, const CommandArgs *a)
 {
-    static const FlagMapping map[] = {
-        {'b', TCOPY_CLIPBOARD},
-        {'p', TCOPY_PRIMARY},
-    };
-
-    Terminal *term = &e->terminal;
-    TermCopyFlags flags = cmdargs_convert_flags(a, map, ARRAYLEN(map));
-    bool internal = has_flag(a, 'i') || flags == 0;
-    bool osc52 = flags && (term->features & TFLAG_OSC52_COPY);
-
     if (a->nr_args) {
-        StringView text = strview(a->args[0]);
-        if (internal) {
-            char *copy = strview_clone_cstring(text);
-            record_copy(&e->clipboard, copy, text.length, false);
-        }
-        if (osc52 && !term_osc52_copy(&term->obuf, text, flags)) {
-            error_msg_errno(&e->err, "OSC 52 copy failed");
-        }
+        copy(e, a, strview(a->args[0]), false);
         return true;
     }
 
@@ -462,17 +444,7 @@ static bool cmd_copy(EditorState *e, const CommandArgs *a)
     }
 
     String text = block_iter_get_bytes(bi, size);
-    if (osc52 && !term_osc52_copy(&term->obuf, strview_from_string(&text), flags)) {
-        error_msg_errno(&e->err, "OSC 52 copy failed");
-    }
-
-    if (internal) {
-        char *cstr = string_steal_cstring(&text);
-        record_copy(&e->clipboard, cstr, size, line_copy); // Takes ownership
-    } else {
-        string_free(&text);
-    }
-
+    copy_owned(e, a, &text, line_copy);
     return has_flag(a, 'k') || unselect(e->view);
 }
 
@@ -514,16 +486,6 @@ static bool cmd_cursor(EditorState *e, const CommandArgs *a)
 
 static bool cmd_cut(EditorState *e, const CommandArgs *a)
 {
-    static const FlagMapping map[] = {
-        {'b', TCOPY_CLIPBOARD},
-        {'p', TCOPY_PRIMARY},
-    };
-
-    Terminal *term = &e->terminal;
-    TermCopyFlags flags = cmdargs_convert_flags(a, map, ARRAYLEN(map));
-    bool internal = has_flag(a, 'i') || flags == 0;
-    bool osc52 = flags && (term->features & TFLAG_OSC52_COPY);
-
     BUG_ON(a->nr_args);
     View *view = e->view;
     long preferred_x = view_get_preferred_x(view);
@@ -546,17 +508,7 @@ static bool cmd_cut(EditorState *e, const CommandArgs *a)
     }
 
     String buf = block_iter_get_bytes(view->cursor, size);
-    if (osc52 && !term_osc52_copy(&term->obuf, strview_from_string(&buf), flags)) {
-        error_msg_errno(&e->err, "OSC 52 copy failed");
-    }
-
-    if (internal) {
-        char *cstr = string_steal_cstring(&buf);
-        record_copy(&e->clipboard, cstr, size, line_copy); // Takes ownership
-    } else {
-        string_free(&buf);
-    }
-
+    copy_owned(e, a, &buf, line_copy);
     buffer_delete_bytes(view, size);
 
     if (line_copy) {

@@ -14,7 +14,6 @@
 #include "regexp.h"
 #include "search.h"
 #include "selection.h"
-#include "terminal/osc52.h"
 #include "util/ascii.h"
 #include "util/bsearch.h"
 #include "util/debug.h"
@@ -95,27 +94,7 @@ static bool cmd_clear(EditorState *e, const CommandArgs *a)
 
 static bool cmd_copy(EditorState *e, const CommandArgs *a)
 {
-    static const FlagMapping map[] = {
-        {'b', TCOPY_CLIPBOARD},
-        {'p', TCOPY_PRIMARY},
-    };
-
-    Terminal *term = &e->terminal;
-    TermCopyFlags flags = cmdargs_convert_flags(a, map, ARRAYLEN(map));
-    bool internal = cmdargs_has_flag(a, 'i') || flags == 0;
-    bool osc52 = flags && (term->features & TFLAG_OSC52_COPY);
-    String *buf = &e->cmdline.buf;
-    size_t len = buf->len;
-
-    if (internal) {
-        record_copy(&e->clipboard, string_clone_cstring(buf), len, false);
-    }
-
-    if (osc52) {
-        bool ok = term_osc52_copy(&term->obuf, strview_from_string(buf), flags);
-        LOG_ERRNO_ON(!ok, "term_osc52_copy");
-    }
-
+    copy(e, a, strview_from_string(&e->cmdline.buf), false);
     return true;
 }
 

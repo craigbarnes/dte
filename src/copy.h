@@ -3,9 +3,10 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include <stdlib.h>
-#include "util/debug.h"
+#include "command/run.h"
 #include "util/macros.h"
+#include "util/string-view.h"
+#include "util/string.h"
 #include "view.h"
 
 typedef struct {
@@ -20,15 +21,10 @@ typedef enum {
     PASTE_LINES_INLINE,
 } PasteLinesType;
 
-static inline void record_copy(Clipboard *clip, char *buf, size_t len, bool is_lines)
-{
-    BUG_ON(len && !buf);
-    free(clip->buf);
-    clip->buf = buf; // Takes ownership
-    clip->len = len;
-    clip->is_lines = is_lines;
-}
+struct EditorState;
 
+void copy(struct EditorState *e, const CommandArgs *a, StringView text, bool line_copy) NONNULL_ARGS;
+void copy_owned(struct EditorState *e, const CommandArgs *a, String *text, bool line_copy) NONNULL_ARGS;
 void paste(Clipboard *clip, View *view, PasteLinesType type, bool move_after) NONNULL_ARGS;
 
 #endif
