@@ -108,18 +108,20 @@ RegexpWordBoundaryTokens regexp_get_word_boundary_tokens(void)
     return (RegexpWordBoundaryTokens){.len = 0};
 }
 
-NONNULL_ARG(1) NONNULL_ARG_IF_NONZERO_LENGTH(3, 4)
-static size_t regexp_escapeb(char *buf, size_t buflen, const char *pat, size_t plen)
+NONNULL_ARG(1)
+static size_t regexp_escapeb(char *buf, size_t buflen, StringView pat)
 {
-    BUG_ON(buflen < (2 * plen) + 1);
+    BUG_ON(buflen < (2 * pat.length) + 1);
     size_t o = 0;
-    for (size_t i = 0; i < plen; i++) {
-        char ch = pat[i];
+
+    for (size_t i = 0; i < pat.length; i++) {
+        char ch = pat.data[i];
         if (is_regex_special_char(ch)) {
             buf[o++] = '\\';
         }
         buf[o++] = ch;
     }
+
     buf[o] = '\0';
     return o;
 }
@@ -128,7 +130,7 @@ size_t string_append_escaped_regex(String *s, StringView pattern)
 {
     size_t bufsize = xmul(2, pattern.length) + 1;
     char *buf = string_reserve_space(s, bufsize);
-    size_t esc_len = regexp_escapeb(buf, bufsize, pattern.data, pattern.length);
+    size_t esc_len = regexp_escapeb(buf, bufsize, pattern);
     BUG_ON(esc_len < pattern.length);
     s->len += esc_len;
     return esc_len;

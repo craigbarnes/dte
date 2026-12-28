@@ -26,16 +26,14 @@ static bool states_equal(void **ptrs, size_t idx, const State *b)
     return a == b;
 }
 
-static bool bufis(const ConditionData *u, const char *buf, size_t len)
+static bool bufis(const ConditionData *u, StringView text)
 {
-    size_t ulen = u->str.len;
-    return (ulen == len) && mem_equal(u->str.buf, buf, len);
+    return strview_equal(string_view(u->str.buf, u->str.len), text);
 }
 
-static bool bufis_icase(const ConditionData *u, const char *buf, size_t len)
+static bool bufis_icase(const ConditionData *u, StringView text)
 {
-    size_t ulen = u->str.len;
-    return (ulen == len) && mem_equal_icase(u->str.buf, buf, len);
+    return strview_equal_icase(string_view(u->str.buf, u->str.len), text);
 }
 
 static State *handle_heredoc (
@@ -123,13 +121,13 @@ loop:
             styles[i++] = style;
             goto matched_keep_buffering;
         case COND_BUFIS:
-            if (sidx < 0 || !bufis(u, line + sidx, i - sidx)) {
+            if (sidx < 0 || !bufis(u, strview_from_slice(line, sidx, i))) {
                 break;
             }
             set_style_range(styles, style, sidx, i);
             goto matched;
         case COND_BUFIS_ICASE:
-            if (sidx < 0 || !bufis_icase(u, line + sidx, i - sidx)) {
+            if (sidx < 0 || !bufis_icase(u, strview_from_slice(line, sidx, i))) {
                 break;
             }
             set_style_range(styles, style, sidx, i);

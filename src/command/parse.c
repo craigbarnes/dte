@@ -8,7 +8,6 @@
 #include "util/str-util.h"
 #include "util/strtonum.h"
 #include "util/unicode.h"
-#include "util/xmalloc.h"
 
 static size_t parse_sq(StringView cmd, String *buf)
 {
@@ -82,15 +81,14 @@ static size_t parse_dq(StringView cmd, String *buf)
 
 static size_t expand_var (
     const CommandRunner *runner,
-    const char *cmd,
-    size_t len,
+    StringView var,
     String *buf
 ) {
-    if (!runner->expand_variable || len == 0) {
-        return len;
+    if (!runner->expand_variable || var.length == 0) {
+        return var.length;
     }
 
-    char *name = xstrcut(cmd, len);
+    char *name = strview_clone_cstring(var);
     char *value = runner->expand_variable(runner->e, name);
     free(name);
     if (value) {
@@ -98,25 +96,24 @@ static size_t expand_var (
         free(value);
     }
 
-    return len;
+    return var.length;
 }
 
 // Handles bracketed variables, e.g. ${varname}
 static size_t parse_bracketed_var (
     const CommandRunner *runner,
-    const char *cmd,
-    size_t len,
+    StringView cmd,
     String *buf
 ) {
-    const char *end = memchr(cmd + 1, '}', len - 1);
-    if (!end) {
-        LOG_WARNING("no end delimiter for bracketed variable: $%.*s", (int)len, cmd);
-        return len; // Consume without appending
+    ssize_t end = strview_memchr_idx(cmd, '}');
+    if (end < 0) {
+        LOG_WARNING("no end delimiter for bracketed variable: $%.*s", SV_FMT(cmd));
+        return cmd.length; // Consume without appending
     }
 
-    size_t var_len = (size_t)(end - cmd) - 1;
-    TRACE_CMD("expanding variable: ${%.*s}", (int)var_len, cmd + 1);
-    return expand_var(runner, cmd + 1, var_len, buf) + STRLEN("{}");
+    StringView var = strview_from_slice(cmd.data, 1, end);
+    TRACE_CMD("expanding variable: ${%.*s}", SV_FMT(var));
+    return expand_var(runner, var, buf) + STRLEN("{}");
 }
 
 static size_t parse_var (
@@ -127,13 +124,14 @@ static size_t parse_var (
     char ch = cmd.length ? cmd.data[0] : 0;
     if (!is_alpha_or_underscore(ch)) {
         bool bracketed = (ch == '{');
-        return bracketed ? parse_bracketed_var(runner, cmd.data, cmd.length, buf) : 0;
+        return bracketed ? parse_bracketed_var(runner, cmd, buf) : 0;
     }
 
     AsciiCharType type_mask = ASCII_ALNUM | ASCII_UNDERSCORE;
     size_t var_len = ascii_type_prefix_length(cmd.data, cmd.length, type_mask);
-    TRACE_CMD("expanding variable: $%.*s", (int)var_len, cmd.data);
-    return expand_var(runner, cmd.data, var_len, buf);
+    StringView var = string_view(cmd.data, var_len);
+    TRACE_CMD("expanding variable: $%.*s", SV_FMT(var));
+    return expand_var(runner, var, buf);
 }
 
 // Parse a single dterc(5) argument from `cmd`, stopping when an unquoted

@@ -114,23 +114,24 @@ static bool cmd_delete_eol(EditorState *e, const CommandArgs *a)
     return cmdline_soft_reset(c);
 }
 
-static size_t next_word_end(const char *buf, size_t len, size_t pos)
+static size_t next_word_end(StringView text, size_t pos)
 {
-    while (pos < len && is_word_byte(buf[pos])) {
+    while (pos < text.length && is_word_byte(text.data[pos])) {
         pos++;
     }
-    while (pos < len && !is_word_byte(buf[pos])) {
+    while (pos < text.length && !is_word_byte(text.data[pos])) {
         pos++;
     }
     return pos;
 }
 
-static size_t prev_word_start(const char *buf, size_t pos)
+static size_t prev_word_start(StringView text, size_t pos)
 {
-    while (pos && !is_word_byte(buf[pos - 1])) {
+    BUG_ON(pos > text.length);
+    while (pos && !is_word_byte(text.data[pos - 1])) {
         pos--;
     }
-    while (pos && is_word_byte(buf[pos - 1])) {
+    while (pos && is_word_byte(text.data[pos - 1])) {
         pos--;
     }
     return pos;
@@ -145,7 +146,7 @@ static bool cmd_delete_word(EditorState *e, const CommandArgs *a)
         return true;
     }
 
-    size_t end = next_word_end(buf->buffer, buf->len, c->pos);
+    size_t end = next_word_end(strview_from_string(buf), c->pos);
     string_remove(buf, c->pos, end - c->pos);
     return cmdline_soft_reset(c);
 }
@@ -190,7 +191,7 @@ static bool cmd_erase_word(EditorState *e, const CommandArgs *a)
 
     // open /path/to/file^W => open /path/to/
 
-    i = prev_word_start(buf->buffer, i);
+    i = prev_word_start(strview_from_string(buf), i);
     string_remove(buf, i, c->pos - i);
     c->pos = i;
     return cmdline_soft_reset(c);
@@ -321,7 +322,7 @@ static bool cmd_word_bwd(EditorState *e, const CommandArgs *a)
 {
     BUG_ON(a->nr_args);
     CommandLine *c = &e->cmdline;
-    c->pos = prev_word_start(c->buf.buffer, c->pos);
+    c->pos = prev_word_start(strview_from_string(&c->buf), c->pos);
     return cmdline_soft_reset(c);
 }
 
@@ -329,7 +330,7 @@ static bool cmd_word_fwd(EditorState *e, const CommandArgs *a)
 {
     BUG_ON(a->nr_args);
     CommandLine *c = &e->cmdline;
-    c->pos = next_word_end(c->buf.buffer, c->buf.len, c->pos);
+    c->pos = next_word_end(strview_from_string(&c->buf), c->pos);
     return cmdline_soft_reset(c);
 }
 

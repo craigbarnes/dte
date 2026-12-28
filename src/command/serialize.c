@@ -45,11 +45,11 @@ static void string_append_dquoted_arg(String *s, StringView arg)
     string_append_byte(s, '"');
 }
 
-static SerializeType get_serialize_type(const char *arg, size_t n)
+static SerializeType get_serialize_type(StringView arg)
 {
     SerializeType type = NO_QUOTE;
-    for (size_t i = 0; i < n; i++) {
-        const unsigned char c = arg[i];
+    for (size_t i = 0, n = arg.length; i < n; i++) {
+        const unsigned char c = arg.data[i];
         if (c == '\'' || c < 0x20 || c == 0x7F) {
             return DOUBLE_QUOTE;
         }
@@ -82,7 +82,7 @@ void string_append_escaped_arg_sv(String *s, StringView arg, bool escape_tilde)
         strview_remove_prefix(&arg, skip);
     }
 
-    SerializeType type = get_serialize_type(arg.data, arg.length);
+    SerializeType type = get_serialize_type(arg);
     if (type == DOUBLE_QUOTE) {
         string_append_dquoted_arg(s, arg);
         return;
