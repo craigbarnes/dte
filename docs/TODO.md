@@ -230,10 +230,6 @@ Documentation
 * Cross-reference [`clear`] and [`delete-line`] commands (mention how
   they're similar and how they're different)
 
-* Make website sidebar inset (with nested flexbox) instead of occupying
-  part of the `max-width` for the entire height of the main content
-  (see also: https://stackoverflow.com/a/36879080)
-
 * Document `$DTE_LOG` and `$DTE_LOG_LEVEL`
 
 * Mention [GNU Coding Standards §4.4] in [`errorfmt`] documentation
