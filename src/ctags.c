@@ -128,7 +128,7 @@ bool next_tag (
     Tag *tag // [out param]
 ) {
     for (size_t pos = *posp; pos < text.length; ) {
-        StringView line = buf_slice_next_line(text.data, &pos, text.length);
+        StringView line = get_delim(text, &pos, '\n');
         if (
             line.length > 0 // Line is non-empty
             && line.data[0] != '!' // and not a comment

@@ -769,7 +769,7 @@ static void test_string(TestContext *ctx)
     EXPECT_EQ(string_append_string(&s, &s), 3);
     EXPECT_STRING_EQ_CSTRING(&s, "123123");
 
-    EXPECT_EQ(string_insert_buf(&s, 2, STRN("foo")), 3);
+    EXPECT_EQ(string_insert_strview(&s, 2, strview("foo")), 3);
     EXPECT_STRING_EQ_CSTRING(&s, "12foo3123");
 
     cstr = string_clone_cstring(&s);
@@ -806,7 +806,10 @@ static void test_string(TestContext *ctx)
     EXPECT_EQ(s.alloc, 0);
     EXPECT_STRING_EQ_CSTRING(&s, "");
     EXPECT_EQ(string_append_buf(&s, NULL, 0), 0);
+    EXPECT_EQ(string_append_cstring(&s, ""), 0);
+    EXPECT_EQ(string_append_strview(&s, strview(NULL)), 0);
     EXPECT_EQ(string_insert_buf(&s, 0, NULL, 0), 0);
+    EXPECT_EQ(string_insert_strview(&s, 0, strview(NULL)), 0);
     EXPECT_EQ(string_append_memset(&s, 'q', 0), 0);
     string_replace_byte(&s, 'q', 'z');
     string_remove(&s, 0, 0);

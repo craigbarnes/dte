@@ -294,21 +294,13 @@ void free_filetypes(PointerArray *filetypes)
 
 bool is_valid_filetype_name_sv(StringView name)
 {
-    const char *data = name.data;
-    const size_t len = name.length;
-    if (unlikely(len == 0 || len > FILETYPE_NAME_MAX || data[0] == '-')) {
-        return false;
-    }
-
-    const AsciiCharType mask = ASCII_SPACE | ASCII_CNTRL;
-    for (size_t i = 0; i < len; i++) {
-        unsigned char ch = data[i];
-        if (unlikely(ascii_test(ch, mask) || ch == '/')) {
-            return false;
-        }
-    }
-
-    return true;
+    return
+        name.length >= 1
+        && name.length <= FILETYPE_NAME_MAX
+        && name.data[0] != '-'
+        && !strview_contains_char_type(name, ASCII_SPACE | ASCII_CNTRL)
+        && !strview_memchr(name, '/')
+    ;
 }
 
 const char *filetype_str_from_extension(const char *path)

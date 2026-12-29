@@ -81,7 +81,7 @@ static inline bool strview_equal_either_cstring(StringView sv, const char *s1, c
 
 static inline bool strview_has_sv_prefix(StringView sv, StringView prefix)
 {
-    const size_t plen = prefix.length;
+    size_t plen = prefix.length;
     return sv.length >= plen && mem_equal(sv.data, prefix.data, plen);
 }
 
@@ -97,10 +97,15 @@ static inline bool strview_has_prefix(StringView sv, const char *prefix)
     return strview_has_sv_prefix(sv, strview(prefix));
 }
 
+static inline bool strview_has_sv_prefix_icase(StringView sv, StringView prefix)
+{
+    size_t plen = prefix.length;
+    return sv.length >= plen && mem_equal_icase(sv.data, prefix.data, plen);
+}
+
 static inline bool strview_has_prefix_icase(StringView sv, const char *prefix)
 {
-    size_t length = strlen(prefix);
-    return sv.length >= length && mem_equal_icase(sv.data, prefix, length);
+    return strview_has_sv_prefix_icase(sv, strview(prefix));
 }
 
 static inline bool strview_has_either_prefix (
@@ -159,6 +164,17 @@ static inline bool strview_has_substr_at (
     const char *substr
 ) {
     return strview_has_sv_substr_at(sv, idx, strview(substr));
+}
+
+static inline bool strview_has_sv_substr_at_icase (
+    StringView sv,
+    size_t idx,
+    StringView substr
+) {
+    return
+        idx <= sv.length
+        && strview_has_sv_prefix_icase(strview_suffix(sv, idx), substr)
+    ;
 }
 
 static inline size_t strview_blank_prefix_length(StringView sv)

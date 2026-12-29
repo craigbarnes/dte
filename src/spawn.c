@@ -114,7 +114,8 @@ static void handle_piped_data(int f[3], SpawnContext *ctx)
     BUG_ON(IS_STD_FD(f[OUT]));
     BUG_ON(IS_STD_FD(f[ERR]));
 
-    if (ctx->input.length == 0) {
+    StringView input = ctx->input;
+    if (input.length == 0) {
         xclose(f[IN]);
         f[IN] = -1;
         if (f[OUT] < 0 && f[ERR] < 0) {
@@ -128,7 +129,6 @@ static void handle_piped_data(int f[3], SpawnContext *ctx)
         {.fd = f[ERR], .events = POLLIN},
     };
 
-    size_t wlen = 0;
     while (1) {
         if (unlikely(poll(fds, ARRAYLEN(fds), -1) < 0)) {
             if (errno == EINTR) {
@@ -161,13 +161,13 @@ static void handle_piped_data(int f[3], SpawnContext *ctx)
         }
 
         if (fds[IN].revents & POLLOUT) {
-            ssize_t rc = xwrite(fds[IN].fd, ctx->input.data + wlen, ctx->input.length - wlen);
+            ssize_t rc = xwrite(fds[IN].fd, input.data, input.length);
             if (unlikely(rc < 0)) {
                 error_msg_errno(ctx->ebuf, "write");
                 return;
             }
-            wlen += (size_t) rc;
-            if (wlen == ctx->input.length) {
+            strview_remove_prefix(&input, rc);
+            if (input.length == 0) {
                 if (xclose(fds[IN].fd)) {
                     error_msg_errno(ctx->ebuf, "close");
                     return;

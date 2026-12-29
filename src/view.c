@@ -197,7 +197,7 @@ StringView view_get_word_under_cursor(const View *view)
 {
     CurrentLineRef lr = get_current_line_and_offset(view->cursor);
     WordBounds wb = get_bounds_for_word_under_cursor(lr);
-    return string_view(lr.line.data + wb.start, wb.end - wb.start);
+    return strview_from_slice(lr.line.data, wb.start, wb.end);
 }
 
 String dump_buffer(const View *view)

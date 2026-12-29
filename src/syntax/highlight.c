@@ -7,7 +7,6 @@
 #include "util/bit.h"
 #include "util/intern.h"
 #include "util/xmalloc.h"
-#include "util/xstring.h"
 
 static bool state_is_valid(const State *st)
 {
@@ -144,7 +143,7 @@ loop:
         case COND_INLIST:
         case COND_INLIST_BUFFER:
             if (sidx >= 0) {
-                StringView str = string_view(line + sidx, i - sidx);
+                StringView str = strview_from_slice(line, sidx, i);
                 if (hashset_get(&u->str_list->strings, str)) {
                     set_style_range(styles, style, sidx, i);
                     if (condtype == COND_INLIST_BUFFER) {
@@ -164,26 +163,24 @@ loop:
             }
             break;
         case COND_STR: {
-            size_t slen = u->str.len;
-            size_t end = i + slen;
-            if (len < end || !mem_equal(u->str.buf, line + i, slen)) {
+            StringView str = string_view(u->str.buf, u->str.len);
+            if (!strview_has_sv_substr_at(line_sv, i, str)) {
                 break;
             }
-            i += set_style_range(styles, style, i, end);
+            i += set_style_range(styles, style, i, i + str.length);
             goto matched;
             }
         case COND_STR_ICASE: {
-            size_t slen = u->str.len;
-            size_t end = i + slen;
-            if (len < end || !mem_equal_icase(u->str.buf, line + i, slen)) {
+            StringView str = string_view(u->str.buf, u->str.len);
+            if (!strview_has_sv_substr_at_icase(line_sv, i, str)) {
                 break;
             }
-            i += set_style_range(styles, style, i, end);
+            i += set_style_range(styles, style, i, i + str.length);
             goto matched;
             }
         case COND_STR2:
             // Optimized COND_STR (length 2, case sensitive)
-            if (len < i + 2 || !mem_equal(u->str.buf, line + i, 2)) {
+            if (!strview_has_sv_substr_at(line_sv, i, string_view(u->str.buf, 2))) {
                 break;
             }
             styles[i++] = style;
@@ -191,9 +188,8 @@ loop:
             goto matched;
         case COND_HEREDOCEND: {
             StringView hde = u->heredocend;
-            size_t end = i + hde.length;
-            if (len >= end && mem_equal(hde.data, line + i, hde.length)) {
-                i += set_style_range(styles, style, i, end);
+            if (strview_has_sv_substr_at(line_sv, i, hde)) {
+                i += set_style_range(styles, style, i, i + hde.length);
                 goto matched;
             }
             } break;

@@ -186,7 +186,7 @@ static void parse_and_activate_tags(EditorState *e, StringView str, ExecAction a
 
     for (size_t pos = 0; pos < str.length; ) {
         Tag tag;
-        StringView line = buf_slice_next_line(str.data, &pos, str.length);
+        StringView line = get_delim(str, &pos, '\n');
         if (line.length == 0) {
             continue;
         }
@@ -255,7 +255,7 @@ static void show_spawn_error_msg(ErrorBuffer *ebuf, StringView errstr, int err)
     msg[0] = '\0';
     if (errstr.length) {
         size_t pos = 0;
-        StringView line = buf_slice_next_line(errstr.data, &pos, errstr.length);
+        StringView line = get_delim(errstr, &pos, '\n');
         BUG_ON(pos == 0);
         size_t len = MIN(line.length, sizeof(msg) - 8);
         xsnprintf(msg, sizeof(msg), ": \"%.*s\"", (int)len, line.data);
@@ -442,7 +442,7 @@ ssize_t handle_exec (
     case EXEC_ECHO:
         if (output->len) {
             size_t pos = 0;
-            StringView line = buf_slice_next_line(output->buffer, &pos, output->len);
+            StringView line = get_delim(output_sv, &pos, '\n');
             info_msg(&e->err, "%.*s", SV_FMT(line));
         }
         break;

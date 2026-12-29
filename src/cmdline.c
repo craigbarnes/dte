@@ -199,10 +199,8 @@ static bool cmd_erase_word(EditorState *e, const CommandArgs *a)
 
 static bool cmd_insert(EditorState *e, const CommandArgs *a)
 {
-    const char *str = a->args[0];
-    size_t len = strlen(str);
     CommandLine *c = &e->cmdline;
-    string_insert_buf(&c->buf, c->pos, str, len);
+    size_t len = string_insert_strview(&c->buf, c->pos, strview(a->args[0]));
     c->pos += cmdargs_has_flag(a, 'm') ? len : 0;
     c->search_pos = NULL;
     return true;
