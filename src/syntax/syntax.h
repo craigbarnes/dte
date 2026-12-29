@@ -103,8 +103,7 @@ typedef struct State {
 
 typedef struct {
     State *state; // Borrowed (owned by `Syntax::states`)
-    const char *delim; // Interned
-    size_t len;
+    StringView delim; // Interned
 } HeredocState;
 
 static inline bool is_subsyntax(const Syntax *syn)

@@ -40,14 +40,13 @@ static State *handle_heredoc (
     Syntax *syn,
     State *state,
     const StyleMap *sm,
-    const char *delim,
-    size_t len
+    StringView delim
 ) {
-    delim = mem_intern(delim, len);
+    delim.data = mem_intern(delim.data, delim.length);
     for (size_t i = 0, n = state->heredoc.states.count; i < n; i++) {
         HeredocState *s = state->heredoc.states.ptrs[i];
-        if (interned_strings_equal(s->delim, delim)) {
-            BUG_ON(s->len != len);
+        if (interned_strings_equal(s->delim.data, delim.data)) {
+            BUG_ON(s->delim.length != delim.length);
             return s->state;
         }
     }
@@ -56,14 +55,12 @@ static State *handle_heredoc (
         .subsyn = state->heredoc.subsyntax,
         .return_state = state->default_action.destination,
         .delim = delim,
-        .delim_len = len,
     };
 
     HeredocState *s = xmalloc(sizeof(*s));
     *s = (HeredocState) {
         .state = merge_syntax(syn, &m, sm),
         .delim = delim,
-        .len = len,
     };
 
     ptr_array_append(&state->heredoc.states, s);
@@ -219,7 +216,7 @@ loop:
         if (sidx < 0) {
             sidx = i;
         }
-        state = handle_heredoc(syn, state, sm, line + sidx, i - sidx);
+        state = handle_heredoc(syn, state, sm, strview_from_slice(line, sidx, i));
         break;
     case STATE_INVALID:
     default:

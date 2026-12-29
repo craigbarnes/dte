@@ -45,8 +45,8 @@ static void fix_conditions (
         if (!c->a.destination && cond_type_has_destination(c->type)) {
             c->a.destination = m->return_state;
         }
-        if (m->delim && c->type == COND_HEREDOCEND) {
-            c->u.heredocend = string_view(m->delim, m->delim_len);
+        if (m->delim.length && c->type == COND_HEREDOCEND) {
+            c->u.heredocend = m->delim;
         }
     }
 
@@ -110,7 +110,7 @@ State *merge_syntax(Syntax *syn, SyntaxMerge *merge, const StyleMap *styles)
         const char *new_name = fix_name(buf, prefix, subsyn_state->name);
         State *new_state = hashmap_xget(states, new_name);
         fix_conditions(syn, new_state, merge, prefix, buf);
-        if (merge->delim) {
+        if (merge->delim.length) {
             update_state_styles(syn, new_state, styles);
         }
     }

@@ -212,6 +212,17 @@ static inline bool strview_contains_char_type(StringView sv, AsciiCharType mask)
     return false;
 }
 
+// Return the prefix of `sv` consisting only of bytes matching `mask`
+static inline StringView strview_ascii_type_prefix(StringView sv, AsciiCharType mask)
+{
+    size_t n = 0;
+    while (n < sv.length && ascii_test(sv.data[n], mask)) {
+        n++;
+    }
+
+    return string_view(sv.data, n);
+}
+
 static inline const char *strview_memchr(StringView sv, int c)
 {
     return xmemchr(sv.data, c, sv.length);

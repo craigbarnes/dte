@@ -809,10 +809,9 @@ out:
 static bool is_valid_nonbracketed_var_name(StringView name)
 {
     AsciiCharType mask = ASCII_ALNUM | ASCII_UNDERSCORE;
-    size_t len = name.length;
-    return len == 0 || (
+    return name.length == 0 || (
         is_alpha_or_underscore(name.data[0])
-        && ascii_type_prefix_length(name.data, len, mask) == len
+        && strview_ascii_type_prefix(name, mask).length == name.length
     );
 }
 

@@ -128,8 +128,7 @@ static bool subsyntax_call (
     SyntaxMerge m = {
         .subsyn = subsyn,
         .return_state = NULL,
-        .delim = NULL,
-        .delim_len = 0,
+        .delim = strview(NULL),
     };
 
     if (streq(ret, "END")) {

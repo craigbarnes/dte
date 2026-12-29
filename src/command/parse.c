@@ -128,8 +128,7 @@ static size_t parse_var (
     }
 
     AsciiCharType type_mask = ASCII_ALNUM | ASCII_UNDERSCORE;
-    size_t var_len = ascii_type_prefix_length(cmd.data, cmd.length, type_mask);
-    StringView var = string_view(cmd.data, var_len);
+    StringView var = strview_ascii_type_prefix(cmd, type_mask);
     TRACE_CMD("expanding variable: $%.*s", SV_FMT(var));
     return expand_var(runner, var, buf);
 }

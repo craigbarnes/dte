@@ -161,12 +161,12 @@ static void screen_skip_char(TermOutputBuffer *obuf, LineInfo *info)
     info->offset += info->pos - pos;
 }
 
-static bool is_notice(const char *word, size_t len)
+static bool is_notice(StringView word)
 {
-    switch (len) {
-        case 3: return mem_equal(word, STRN("XXX"));
-        case 4: return mem_equal(word, STRN("TODO"));
-        case 5: return mem_equal(word, STRN("FIXME"));
+    switch (word.length) {
+        case 3: return mem_equal(word.data, STRN("XXX"));
+        case 4: return mem_equal(word.data, STRN("TODO"));
+        case 5: return mem_equal(word.data, STRN("FIXME"));
     }
     return false;
 }
@@ -220,7 +220,7 @@ static void hl_words (
         }
 
         // ...and highlight it, if applicable
-        if (is_notice(line + word_start, i - word_start)) {
+        if (is_notice(strview_from_slice(line, word_start, i))) {
             set_style_range(styles, notice_style, word_start, i);
         }
     }
