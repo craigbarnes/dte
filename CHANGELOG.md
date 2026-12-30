@@ -9,7 +9,7 @@ Unreleased
 
 **Additions:**
 
-* Added 51 new command flags/arguments:
+* Added 52 new command flags/arguments:
   * [`bookmark -v`][`bookmark`]
   * [`cut -b`][`cut`]
   * [`cut -i`][`cut`]
@@ -62,6 +62,7 @@ Unreleased
   * [`history-prev -S`][`history-prev`] (command/search mode)
   * [`accept -c`][search mode `accept`] (search mode)
   * [`accept -l`][search mode `accept`] (search mode)
+  * [`inlist -b`][`inlist`] ([`dte-syntax`] files)
 * Added 2 new options:
   * [`syntax-line-limit`]
   * [`syntax-size-limit`]
@@ -824,6 +825,7 @@ builds are maintained on a "best effort" basis only.
 [`dte-syntax`]: https://craigbarnes.gitlab.io/dte/dte-syntax.html
 [`str`]: https://craigbarnes.gitlab.io/dte/dte-syntax.html#str
 [`char`]: https://craigbarnes.gitlab.io/dte/dte-syntax.html#char
+[`inlist`]: https://craigbarnes.gitlab.io/dte/dte-syntax.html#inlist
 [`default`]: https://craigbarnes.gitlab.io/dte/dte-syntax.html#default
 
 [`dterc`]: https://craigbarnes.gitlab.io/dte/dterc.html

@@ -28,7 +28,7 @@ Conditional Actions:
 .br
    \fBheredocend\fR \fIdestination\fR
 .br
-   \fBinlist\fR \fIlist\fR \fIdestination\fR [\fIemit\-name\fR]
+   \fBinlist\fR [\fB\-b\fR] \fIlist\fR \fIdestination\fR [\fIemit\-name\fR]
 .br
    \fBstr\fR [\fB\-i\fR] \fIstring\fR \fIdestination\fR [\fIemit\-name\fR]
 .br
@@ -166,11 +166,15 @@ Compare following characters to heredoc end delimiter (as established by
 \fBheredocbegin\fR) and go to destination state, if comparison is true.
 .P
 .RE
-\fBinlist\fR \fIlist\fR \fIdestination\fR [\fIemit\-name\fR]
+\fBinlist\fR [\fB\-b\fR] \fIlist\fR \fIdestination\fR [\fIemit\-name\fR]
 .RS
 Test if the buffered bytes are found in \fIlist\fR. If found, emit
 \fIemit\-name\fR and jump to \fIdestination\fR state.
 .P
+.TP
+\fB\-b\fR
+Don't stop buffering
+.PP
 .RE
 \fBstr\fR [\fB\-i\fR] \fIstring\fR \fIdestination\fR [\fIemit\-name\fR]
 .RS

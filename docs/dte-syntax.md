@@ -106,10 +106,13 @@ the same as `abcd.qrst-`.
 Compare following characters to heredoc end delimiter (as established by
 [`heredocbegin`]) and go to destination state, if comparison is true.
 
-### **inlist** _list_ _destination_ [_emit-name_]
+### **inlist** [**-b**] _list_ _destination_ [_emit-name_]
 
 Test if the buffered bytes are found in [_list_][`list`]. If found, emit
 _emit-name_ and jump to _destination_ state.
+
+`-b`
+:   Don't stop buffering
 
 ### **str** [**-i**] _string_ _destination_ [_emit-name_]
 
