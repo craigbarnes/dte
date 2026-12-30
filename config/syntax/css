@@ -77,18 +77,18 @@ state esc special
 syntax .css-ident
 
 state ident
-    char "a-zA-Z0-9\xa1-\xff_-" this
+    char "a-zA-Z0-9\x80-\xff_-" this
     noeat END
 
 # Attribute selector [x=y], [x|=y], [x~=y]
 syntax .css-attributeselector
 
 state attributeselector code
-    char -b a-zA-Z attribute
+    char -b "a-zA-Z\x80-\xff_-" attribute
     noeat close
 
 state attribute
-    char -b a-zA-Z this
+    char -b "a-zA-Z0-9\x80-\xff_-" this
     char "|~" op
     char = value code
     noeat close
