@@ -1,7 +1,11 @@
 PANDOC = pandoc
 PANDOC_FLAGS = -f gfm+definition_lists+alerts
 PDMAN = $(PANDOC) $(PANDOC_FLAGS) -t docs/pdman.lua
-PDHTML = $(PANDOC) $(PANDOC_FLAGS) -t html5 --toc --template=docs/template.html -Voutput_basename=$(@F)
+PDHTML = $(PANDOC) $(PANDOC_FLAGS) -t html5 --toc --template=docs/template.html
+
+# Used in docs/template.html to determine which <nav> item corresponds
+# to the current page. Expands to something like e.g. `nav_dte_syntax`.
+DOCS_NAV = nav_$(subst -,_,$(basename $(notdir $(1))))
 
 man = docs/dte.1 docs/dterc.5 docs/dte-syntax.5
 html-man = public/dte.html public/dterc.html public/dte-syntax.html
@@ -25,8 +29,10 @@ public/logo.svg: share/dte.svg
 public/screenshot.png: docs/screenshot.png
 public/favicon.ico: docs/favicon.ico
 public/releases.html: private PDHTML += -L docs/releases.lua
+public/index.html: private PDHTML += -V about_page=true
 public/dterc.html public/dte-syntax.html: private PDHTML += -L docs/fix-anchors.lua
 public/dte.html: private PDHTML += --indented-code-classes=sh
+public/%.html: private PDHTML += -V '$(call DOCS_NAV,$@)=true'
 
 docs/%.1: docs/%.md docs/pdman.lua build/docs/pdman.flags
 	$(E) PANDOC $@

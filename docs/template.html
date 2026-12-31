@@ -11,30 +11,77 @@ $endif$
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <link rel="shortcut icon" type="image/x-icon" href="favicon.ico"/>
   <link rel="icon" type="image/x-icon" href="favicon.ico"/>
+  <script>
+    try {
+      if (localStorage.getItem("dte-theme") === "light") {
+        document.documentElement.dataset.theme = "light";
+      }
+    } catch {}
+  </script>
+  <link rel="preload" as="font" type="font/woff2" crossorigin
+        href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@6.0.2/files/inter-latin-wght-normal.woff2"/>
+  <link rel="preload" as="font" type="font/woff2" crossorigin
+        href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inconsolata@6.0.2/files/inconsolata-latin-wght-normal.woff2"/>
   <link href="style.css" rel="stylesheet"/>
-  <style>#top-nav a[href="$output_basename$"] {color: var(--link-active)}</style>
 </head>
-<body>
+<body id="top"$if(about_page)$ class="about-page"$endif$>
   <div id="main-grid">
     <header>
-      <img id="logo" alt="dte logo" src="logo.svg" width="85px" height="85px"/>
-      <nav id="top-nav">
-        <a href="index.html">About</a>
-        <a href="releases.html">Releases</a>
-        <a href="dte.html">dte</a>
-        <a href="dterc.html">dterc</a>
-        <a href="dte-syntax.html">dte-syntax</a>
+      <img id="logo" alt="dte logo" src="logo.svg" width="64" height="64"/>
+      <nav id="top-nav" aria-label="Primary">
+        <a href="index.html"$if(nav_index)$ aria-current="page"$endif$>About</a>
+        <a href="releases.html"$if(nav_releases)$ aria-current="page"$endif$>Releases</a>
+        <a href="dte.html"$if(nav_dte)$ aria-current="page"$endif$>dte</a>
+        <a href="dterc.html"$if(nav_dterc)$ aria-current="page"$endif$>dterc</a>
+        <a href="dte-syntax.html"$if(nav_dte_syntax)$ aria-current="page"$endif$>dte-syntax</a>
+        <button id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2.25a5.75 5.75 0 0 0 0 11.5z" fill="currentColor"/></svg>
+        </button>
       </nav>
     </header>
-    <nav id="toc">
+    <nav id="toc" aria-label="Table of contents">
       $toc$
     </nav>
     <main>
 $body$
     </main>
     <footer>
-      <p>&#xA9; Craig Barnes 2017-2021</p>
+      <p>&#xA9; Craig Barnes 2017-2026</p>
+      <nav id="footer-nav" aria-label="Project links">
+        <a href="https://gitlab.com/craigbarnes/dte">Source</a>
+        <a href="https://gitlab.com/craigbarnes/dte/-/work_items">Issues</a>
+        <a href="releases.html">Releases</a>
+        <a href="https://web.libera.chat/?channels=#dte">Chat</a>
+        <a href="https://liberapay.com/craigbarnes/donate">Donate</a>
+        <a href="#top">Back to top</a>
+      </nav>
     </footer>
   </div>
+  <script type="module">
+    const root = document.documentElement;
+    const button = document.getElementById("theme-toggle");
+    button.hidden = false;
+
+    function toggleTheme() {
+      const next = root.dataset.theme === "light" ? "dark" : "light";
+      if (next === "light") {
+        root.dataset.theme = next;
+      } else {
+        delete root.dataset.theme;
+      }
+      try {
+        localStorage.setItem("dte-theme", next);
+      } catch {}
+    }
+
+    button.addEventListener("click", () => {
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (document.startViewTransition && !reduceMotion) {
+        document.startViewTransition(toggleTheme);
+      } else {
+        toggleTheme();
+      }
+    });
+  </script>
 </body>
 </html>

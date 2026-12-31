@@ -1,5 +1,6 @@
 #main-grid > main {
     grid-area: content;
+    min-width: 0;
     color: var(--text);
 }
 
@@ -11,102 +12,184 @@
     grid-area: header;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    margin-bottom: 1em;
+    align-items: flex-start;
+    gap: 0.9em;
+    padding: 0.9em 0;
     border-bottom: 1px solid var(--border-header);
-    padding: 0.5em 0 1em 0;
-    transition: padding 300ms;
     user-select: none;
 }
 
 #main-grid > footer {
     grid-area: footer;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4em 1.25em;
+    padding: 1.25em 0 1.75em;
+    border-top: 1px solid var(--border-subtle);
     color: var(--text-footer);
-    font-size: small;
+    font-size: 0.85em;
     text-align: right;
 }
 
+#main-grid > footer p {
+    margin: 0;
+    opacity: 0.4;
+}
+
+#footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.35em 0.9em;
+    margin-left: auto;
+}
+
+#footer-nav a {
+    color: inherit;
+    text-decoration: none;
+}
+
+#footer-nav a:hover,
+#footer-nav a:focus-visible {
+    color: var(--link);
+    text-decoration: underline;
+}
+
 #logo {
-    margin-right: 0.6em;
+    display: block;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
 }
 
 #top-nav {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    padding-top: 1em;
-    transition: padding 300ms;
+    gap: 0.25em;
 }
 
 #toc {
     grid-area: toc;
-    border-bottom: 2px dashed var(--border);
-    margin-bottom: 1.5em;
-    padding-bottom: 1.8em;
-    transition: font-size 100ms ease-out;
+    align-self: start;
+    padding: 0.9em 1em;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    font-size: 0.88em;
 }
 
 #toc ul {
-    margin: 0 0 0 1.2em;
-    padding: 0.1em;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+#toc ul ul {
+    margin-left: 0.1em;
+    padding-left: 0.85em;
+    border-left: 1px solid var(--border-subtle);
+}
+
+#toc li {
+    margin: 0;
+    padding: 0;
+}
+
+#toc a {
+    display: block;
+    padding: 0.15em 0;
+    color: var(--text-muted);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+#toc a:hover {
+    color: var(--link);
+}
+
+#toc > ul > li > a,
+#toc > ul > li > ul > li > a {
+    color: var(--text);
+}
+
+#toc > ul > li > a {
+    font-weight: 600;
+}
+
+#toc a strong {
+    font-weight: 600;
 }
 
 #main-grid {
     display: grid;
-    grid-row-gap: 10px;
     grid-template-areas:
         "header"
         "toc"
         "content"
         "footer";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25em;
+    box-sizing: border-box;
     width: 100%;
     max-width: 1080px;
     margin: 0 auto;
+    padding: 0 1.25em;
 }
 
 #main-grid > main > h1:first-child {
     margin-top: 0;
 }
 
-@media only screen and (min-width: 370px) {
+@media only screen and (min-width: 600px) {
     #main-grid > header {
         flex-direction: row;
-    }
-    #top-nav {
-        padding-top: 0;
-    }
-}
-
-@media only screen and (min-width: 700px) {
-    #top-nav {
-        padding-top: 1em;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5em;
     }
 }
 
-@media only screen and (min-width: 1000px) and (min-device-width: 700px) {
+@media only screen and (min-width: 1000px) {
     #main-grid {
         grid-template-areas:
             "header  header"
             "toc     content"
             "footer  footer";
-        grid-column-gap: 2.5em;
-        grid-row-gap: 20px;
-        grid-row-gap: 1em;
-        grid-template-columns: 1fr 4fr;
+        grid-template-columns: 240px minmax(0, 1fr);
+        column-gap: 2em;
+        row-gap: 1.25em;
     }
 
     #main-grid > header {
-        padding: 0.5em 1em;
-    }
-
-    #toc {
-        border-bottom: none;
-        font-size: 0.9em;
+        padding: 0.75em 0;
     }
 }
 
-@media only print {
+@media print {
     #main-grid > header, #main-grid > footer, #toc {
         display: none;
     }
+}
+
+/* About page */
+
+body.about-page #main-grid {
+    grid-template-areas:
+        "header"
+        "content"
+        "footer";
+    grid-template-columns: minmax(0, 1fr);
+}
+
+body.about-page #main-grid > main {
+    width: 100%;
+    max-width: 940px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+body.about-page #toc {
+    display: none;
 }
