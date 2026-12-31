@@ -93,9 +93,10 @@ void file_history_load(FileHistory *history, ErrorBuffer *ebuf, char *filename, 
         return;
     }
 
-    for (size_t pos = 0, size = ssize; pos < size; ) {
+    StringView text = string_view(buf, ssize);
+    for (size_t pos = 0; pos < text.length; ) {
         unsigned long row, col;
-        StringView line = buf_slice_next_line(buf, &pos, size);
+        StringView line = get_delim(text, &pos, '\n');
         if (unlikely(
             !parse_ulong_field(&line, &row)
             || !parse_ulong_field(&line, &col)
@@ -138,6 +139,7 @@ bool file_history_find(const FileHistory *history, const char *filename, unsigne
     if (!e) {
         return false;
     }
+
     *row = e->row;
     *col = e->col;
     return true;

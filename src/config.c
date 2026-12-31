@@ -41,8 +41,8 @@ bool exec_config(CommandRunner *runner, StringView config)
     String buf = string_new(1024);
     e->include_recursion_count++;
 
-    for (size_t i = 0, n = config.length; i < n; ebuf->sourcepos.line++) {
-        StringView line = buf_slice_next_line(config.data, &i, n);
+    for (size_t pos = 0; pos < config.length; ebuf->sourcepos.line++) {
+        StringView line = get_delim(config, &pos, '\n');
         strview_trim_left(&line);
         if (buf.len == 0 && strview_has_prefix(line, "#")) {
             // Comment line
