@@ -295,6 +295,7 @@ state property code
     char 0-9_ property-error
     inlist property property-end
     inlist fontfaceproperty property-end property
+    bufis -i unicode-range unicode-range-property property
     # Could be unknown property
     noeat property-end
 
@@ -304,6 +305,46 @@ state property-end code
     char ";" block
     char } start
     eat property-error
+
+# Handle the legacy <unicode-range-token> grammar, which the CSS tokenizer
+# only applies to the value of the `unicode-range` descriptor
+state unicode-range-property code
+    char : unicode-range-values
+    char " \t\n" this
+    noeat property-end
+
+state unicode-range-values code
+    char " \t\n," this
+    char ";" block
+    char } start
+    str "/*" .c-comment:this
+    str -i "u+" unicode-range-start
+    eat this error
+
+# U+ must be followed by a hex digit or '?'
+state unicode-range-start numeric
+    char 0-9a-fA-F unicode-range
+    char "?" unicode-range-wildcard
+    recolor code 2
+    noeat unicode-range-values
+
+# First segment: 1+ hex digits, or hex digits followed by '?' wildcards
+# TODO: enforce 6 hex-digit limit?
+state unicode-range numeric
+    char 0-9a-fA-F this
+    char "?" unicode-range-wildcard
+    char -- - unicode-range-end
+    noeat unicode-range-values
+
+# A wildcard segment never has a '-' range
+state unicode-range-wildcard numeric
+    char "?" this
+    noeat unicode-range-values
+
+# Second segment after '-': hex digits only
+state unicode-range-end numeric
+    char 0-9a-fA-F this
+    noeat unicode-range-values
 
 state values code
     char " \t\n" this
@@ -608,8 +649,9 @@ list -i pagepseudoclass \
     :left :right :first
 
 # @font-face
+# Note: `unicode-range` is handled separately in `state property`
 list -i fontfaceproperty \
-    font-family font-stretch font-style font-weight src unicode-range
+    font-family font-stretch font-style font-weight src
 
 # https://www.w3.org/TR/css-values-4/#relative-lengths
 # https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Values_and_Units#dimensions
